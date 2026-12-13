@@ -1,0 +1,4571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ROYAL // PYTHON REGIUS GENETICS TERMINAL</title>
+  <style>
+    /* ==========================================================================
+       ROYAL // MONOSPACE TERMINAL DOSSIER STYLESHEET
+       Strict 0px squared geometry, zero red UI elements, zero blue+yellow UI pairs,
+       zero emojis, and iOS Safari swipe-safe 7-tab bottom navigation dock.
+       ========================================================================== */
+    :root {
+      --bg-void: #0a0c0e;
+      --bg-panel: #11151a;
+      --bg-card: #161b22;
+      --bg-elevated: #1d242e;
+      --border-dim: #26303d;
+      --border-mid: #3a4759;
+      --border-bright: #64748b;
+
+      --silver-dim: #64748b;
+      --silver-mid: #9aa5b1;
+      --silver-bright: #e2e8f0;
+
+      --emerald: #10b981;
+      --emerald-dark: #064e3b;
+      --emerald-dim: #059669;
+
+      --purple: #8b5cf6;
+      --purple-bright: #a855f7;
+      --purple-dark: #3b0764;
+
+      --cyan: #06b6d4;
+      --cyan-bright: #22d3ee;
+      --cyan-dark: #164e63;
+
+      --amber: #d97706;
+      --amber-bright: #f59e0b;
+      --amber-dark: #451a03;
+
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace;
+      --safe-bottom: calc(env(safe-area-inset-bottom, 20px) + 14px);
+      --nav-height: calc(64px + env(safe-area-inset-bottom, 20px));
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+      font-family: var(--font-mono);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-void);
+      color: var(--silver-bright);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    /* ==========================================================================
+       APP SHELL & FIXED HEADERS / FOOTERS
+       ========================================================================== */
+    #app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      border-left: 1px solid var(--border-dim);
+      border-right: 1px solid var(--border-dim);
+      background: var(--bg-void);
+    }
+
+    #top-header {
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-mid);
+      padding-top: max(env(safe-area-inset-top, 0px), 8px);
+      padding-left: 10px;
+      padding-right: 10px;
+      padding-bottom: 8px;
+      z-index: 20;
+    }
+
+    .header-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-dim);
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+    }
+
+    .brand-title {
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      color: var(--emerald);
+      font-size: 14px;
+    }
+
+    .brand-sub {
+      color: var(--silver-mid);
+      font-size: 11px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      padding: 2px 6px;
+      border: 1px solid var(--border-mid);
+      background: var(--bg-card);
+      color: var(--cyan-bright);
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .tele-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      padding: 4px 6px;
+    }
+
+    .tele-label {
+      font-size: 10px;
+      color: var(--silver-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tele-val {
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--silver-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tele-val.cash { color: var(--emerald); }
+    .tele-val.rate { color: var(--cyan-bright); }
+    .tele-val.humid { color: var(--purple-bright); }
+    .tele-val.cap { color: var(--amber-bright); }
+
+    #main-viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px;
+      padding-bottom: calc(var(--nav-height) + 26px);
+    }
+
+    #toast-bar {
+      position: fixed;
+      top: calc(max(env(safe-area-inset-top, 0px), 8px) + 86px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 20px);
+      max-width: 680px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--cyan);
+      border-left: 4px solid var(--emerald);
+      color: var(--silver-bright);
+      padding: 8px 10px;
+      font-size: 12px;
+      z-index: 60;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
+    }
+
+    #toast-bar.warn {
+      border-color: var(--amber);
+      border-left-color: var(--amber-bright);
+    }
+
+    #toast-bar.rare {
+      border-color: var(--purple-bright);
+      border-left-color: var(--purple-bright);
+    }
+
+    /* ==========================================================================
+       IOS SAFARI SWIPE-SAFE 7-TAB BOTTOM NAVIGATION DOCK
+       ========================================================================== */
+    #bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 1220px;
+      background: var(--bg-panel);
+      border-top: 2px solid var(--border-mid);
+      padding-top: 7px;
+      padding-left: 6px;
+      padding-right: 6px;
+      padding-bottom: var(--safe-bottom);
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      z-index: 50;
+      touch-action: manipulation;
+    }
+
+    .nav-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      color: var(--silver-mid);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 0.3px;
+      min-height: 46px;
+      padding: 5px 1px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      transition: background 0.1s, border-color 0.1s;
+    }
+
+    .nav-btn:active {
+      background: var(--bg-elevated);
+    }
+
+    .nav-btn.active {
+      background: var(--bg-elevated);
+      border-color: var(--emerald);
+      border-top: 3px solid var(--emerald);
+      color: var(--emerald);
+    }
+
+    .nav-btn.dex-tab.active {
+      border-color: var(--cyan-bright);
+      border-top: 3px solid var(--cyan-bright);
+      color: var(--cyan-bright);
+    }
+
+    .nav-btn.god-tab.active {
+      border-color: var(--purple-bright);
+      border-top: 3px solid var(--purple-bright);
+      color: var(--purple-bright);
+    }
+
+    .nav-sub {
+      font-size: 8px;
+      font-weight: normal;
+      color: var(--silver-dim);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .nav-btn.active .nav-sub {
+      color: var(--silver-bright);
+    }
+
+    /* ==========================================================================
+       COMMON TERMINAL COMPONENTS & BUTTONS
+       ========================================================================== */
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-mid);
+      border-left: 3px solid var(--emerald);
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 0.8px;
+      color: var(--silver-bright);
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .section-header.cyan { border-left-color: var(--cyan); }
+    .section-header.purple { border-left-color: var(--purple-bright); }
+    .section-header.amber { border-left-color: var(--amber); }
+
+    .panel-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      color: var(--silver-bright);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: bold;
+      padding: 9px 10px;
+      min-height: 38px;
+      cursor: pointer;
+      text-align: center;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+      background: var(--bg-elevated);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-emerald {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .btn-emerald:active:not(:disabled) {
+      background: rgba(16, 185, 129, 0.22);
+    }
+
+    .btn-cyan {
+      border-color: var(--cyan);
+      color: var(--cyan-bright);
+      background: rgba(6, 182, 212, 0.08);
+    }
+    .btn-cyan:active:not(:disabled) {
+      background: rgba(6, 182, 212, 0.22);
+    }
+
+    .btn-purple {
+      border-color: var(--purple-bright);
+      color: var(--purple-bright);
+      background: rgba(168, 85, 247, 0.1);
+    }
+    .btn-purple:active:not(:disabled) {
+      background: rgba(168, 85, 247, 0.24);
+    }
+
+    .btn-amber {
+      border-color: var(--amber);
+      color: var(--amber-bright);
+      background: rgba(217, 119, 6, 0.1);
+    }
+    .btn-amber:active:not(:disabled) {
+      background: rgba(217, 119, 6, 0.24);
+    }
+
+    .btn-sm {
+      min-height: 30px;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 1px 5px;
+      border: 1px solid var(--border-mid);
+      margin-right: 4px;
+      margin-bottom: 3px;
+      background: var(--bg-void);
+    }
+
+    .tag-m { border-color: var(--cyan); color: var(--cyan-bright); }
+    .tag-f { border-color: var(--amber); color: var(--amber-bright); }
+    .tag-gen { border-color: var(--silver-mid); color: var(--silver-bright); }
+    .tag-sup { border-color: var(--purple-bright); color: var(--purple-bright); }
+    .tag-vis { border-color: var(--emerald); color: var(--emerald); }
+    .tag-het { border-color: var(--cyan-dim); color: var(--cyan); }
+    .tag-poss { border-color: var(--amber-dark); color: var(--amber-bright); }
+    .tag-dinker { border-color: var(--amber-bright); color: var(--amber-bright); background: rgba(245, 158, 11, 0.12); }
+    .tag-wf { border-color: var(--purple-bright); color: var(--purple-bright); background: rgba(168, 85, 247, 0.14); }
+    .tag-wt { border-color: var(--border-dim); color: var(--silver-dim); }
+
+    .text-input {
+      width: 100%;
+      background: var(--bg-void);
+      color: var(--silver-bright);
+      border: 1px solid var(--border-mid);
+      padding: 8px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--cyan-bright);
+    }
+
+    /* ==========================================================================
+       ACTIVE CARE & UPGRADE GRIDS
+       ========================================================================== */
+    .care-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-void);
+      border: 1px solid var(--border-mid);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--emerald);
+      width: 0%;
+      transition: width 0.2s linear;
+    }
+
+    .progress-fill.purple { background: var(--purple-bright); }
+    .progress-fill.cyan { background: var(--cyan); }
+    .progress-fill.amber { background: var(--amber); }
+
+    .upgrades-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .upgrade-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .upg-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+
+    .upg-name {
+      font-weight: bold;
+      color: var(--silver-bright);
+      font-size: 12px;
+    }
+
+    .upg-lvl {
+      font-size: 11px;
+      color: var(--cyan-bright);
+      border: 1px solid var(--border-mid);
+      padding: 1px 5px;
+      background: var(--bg-void);
+      white-space: nowrap;
+    }
+
+    .upg-desc {
+      font-size: 11px;
+      color: var(--silver-mid);
+      margin-bottom: 8px;
+    }
+
+    /* ==========================================================================
+       RACK SNAKE CARDS & PIXELATED CANVAS
+       ========================================================================== */
+    .rack-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .snake-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 10px;
+    }
+
+    .snake-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .snake-card.rare-card { border-color: var(--purple-bright); }
+    .snake-card.bel-card { border-color: var(--cyan-bright); }
+    .snake-card.dinker-card { border-color: var(--amber-bright); }
+
+    .snake-card-top {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .snake-canvas-wrap {
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      background: var(--bg-void);
+      border: 1px solid var(--border-mid);
+      position: relative;
+    }
+
+    .snake-canvas-wrap canvas {
+      display: block;
+      width: 96px;
+      height: 96px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .snake-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .snake-name {
+      font-weight: bold;
+      font-size: 13px;
+      color: var(--silver-bright);
+      word-break: break-word;
+      margin-bottom: 2px;
+    }
+
+    .snake-custom-title {
+      font-size: 11px;
+      color: var(--purple-bright);
+      font-weight: bold;
+      margin-bottom: 2px;
+    }
+
+    .snake-stats-line {
+      font-size: 11px;
+      color: var(--silver-mid);
+      margin-bottom: 3px;
+    }
+
+    .snake-value-line {
+      font-size: 11px;
+      color: var(--emerald);
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .dup-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 1px 5px;
+      margin-left: 4px;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid var(--cyan);
+      color: var(--cyan-bright);
+    }
+
+    .hatch-reveal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .hatch-reveal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hatch-reveal-card.rare-hatch {
+      border-color: var(--purple-bright);
+    }
+
+    .snake-tags {
+      margin-bottom: 6px;
+      min-height: 22px;
+    }
+
+    .snake-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      border-top: 1px solid var(--border-dim);
+      padding-top: 7px;
+    }
+
+    /* ==========================================================================
+       BREEDING, INCUBATOR & SYNDICATE STUD LOANS
+       ========================================================================== */
+    .breed-selectors {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .breed-selectors {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .parent-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      padding: 8px;
+    }
+
+    .parent-select {
+      width: 100%;
+      background: var(--bg-void);
+      color: var(--silver-bright);
+      border: 1px solid var(--border-mid);
+      padding: 8px;
+      font-size: 12px;
+      margin-top: 6px;
+      margin-bottom: 8px;
+    }
+
+    .punnett-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    .punnett-table th, .punnett-table td {
+      border: 1px solid var(--border-dim);
+      padding: 5px 6px;
+      text-align: left;
+    }
+
+    .punnett-table th {
+      background: var(--bg-void);
+      color: var(--silver-mid);
+    }
+
+    .clutch-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .clutch-card.syndicate-clutch {
+      border-color: var(--cyan-bright);
+    }
+
+    .eggs-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .egg-slot {
+      background: var(--bg-void);
+      border: 1px solid var(--border-mid);
+      padding: 4px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .egg-slot.ready { border-color: var(--emerald); }
+    .egg-slot.slit { border-color: var(--purple-bright); }
+
+    .egg-slot canvas {
+      display: block;
+      margin: 0 auto 4px auto;
+      width: 64px;
+      height: 64px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .egg-label {
+      font-size: 10px;
+      color: var(--silver-mid);
+      line-height: 1.2;
+    }
+
+    .syndicate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .syndicate-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* ==========================================================================
+       MORPHDEX, WORLD-FIRST REGISTRY & DINKER PROVE-OUT LAB
+       ========================================================================== */
+    .dex-stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dex-stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      padding: 6px 8px;
+    }
+
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 8px;
+    }
+
+    .dex-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      padding: 8px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .dex-card.world-first {
+      border-color: var(--purple-bright);
+    }
+
+    .perk-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      margin-bottom: 5px;
+      font-size: 11px;
+    }
+
+    .perk-row.unlocked {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    /* ==========================================================================
+       AUCTION HOUSE & WONDER TRADE
+       ========================================================================== */
+    .auction-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .auction-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bid-feed {
+      background: var(--bg-void);
+      border: 1px solid var(--border-dim);
+      height: 120px;
+      overflow-y: auto;
+      padding: 6px;
+      font-size: 11px;
+      margin: 8px 0;
+    }
+
+    .bid-entry {
+      padding: 2px 0;
+      border-bottom: 1px dashed var(--border-dim);
+    }
+
+    .bid-entry.player {
+      color: var(--emerald);
+      font-weight: bold;
+    }
+
+    .bid-entry.rival {
+      color: var(--cyan-bright);
+    }
+
+    .wonder-tube {
+      background: var(--bg-void);
+      border: 1px solid var(--purple-bright);
+      padding: 12px;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    /* ==========================================================================
+       MODALS (PEDIGREE DOSSIER, WORLD-FIRST NAMING, CLUTCH SPLIT DRAFT)
+       ========================================================================== */
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 14, 0.92);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    #modal-box {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--cyan);
+      padding: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-mid);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      font-weight: bold;
+      color: var(--cyan-bright);
+    }
+
+    .locus-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin: 8px 0;
+    }
+
+    .locus-table th, .locus-table td {
+      border: 1px solid var(--border-dim);
+      padding: 4px 6px;
+      text-align: left;
+    }
+
+    .pedigree-tree {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-void);
+      border: 1px solid var(--border-dim);
+      padding: 8px;
+      font-size: 10px;
+      margin: 8px 0;
+    }
+
+    .ped-node {
+      border: 1px solid var(--border-dim);
+      padding: 4px 6px;
+      background: var(--bg-card);
+    }
+
+    .draft-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .draft-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      padding: 6px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .draft-card.picked {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .god-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .god-toggle {
+      background: var(--bg-void);
+      border: 1px solid var(--border-mid);
+      padding: 6px;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .god-toggle.active-1 {
+      border-color: var(--cyan);
+      color: var(--cyan-bright);
+    }
+
+    .god-toggle.active-2 {
+      border-color: var(--purple-bright);
+      color: var(--purple-bright);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- TOP TELEMETRY HEADER -->
+    <header id="top-header">
+      <div class="header-top-row">
+        <div>
+          <span class="brand-title">ROYAL // GENETICS LAB</span>
+          <span class="brand-sub">PYTHON REGIUS v3.0</span>
+        </div>
+        <div class="status-pill" id="save-indicator">[SYS: ONLINE]</div>
+      </div>
+      <div class="telemetry-grid">
+        <div class="tele-box">
+          <div class="tele-label">FUNDS</div>
+          <div class="tele-val cash" id="hud-cash">$0</div>
+        </div>
+        <div class="tele-box">
+          <div class="tele-label">PASSIVE YIELD</div>
+          <div class="tele-val rate" id="hud-rate">$0/s | 0g/s</div>
+        </div>
+        <div class="tele-box">
+          <div class="tele-label">HUMIDITY MULT</div>
+          <div class="tele-val humid" id="hud-humid">68% (1.50x)</div>
+        </div>
+        <div class="tele-box">
+          <div class="tele-label">ARS RACK CAP</div>
+          <div class="tele-val cap" id="hud-cap">0 / 24</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- NON-BLOCKING TOAST NOTIFICATION -->
+    <div id="toast-bar"></div>
+
+    <!-- SCROLLABLE VIEWPORT -->
+    <main id="main-viewport">
+      <!-- ==================================================================
+           TAB 1: LAB (ACTIVE CARE, UPGRADES, RACK INVENTORY)
+           ================================================================== -->
+      <section id="tab-lab" class="tab-pane active">
+        <div class="section-header">
+          <span>[01] HUSBANDRY &amp; ACTIVE OPERATIONS</span>
+          <span id="streak-badge" style="color:var(--purple-bright);">STREAK: 0x</span>
+        </div>
+
+        <div class="panel-box">
+          <div class="care-actions-grid">
+            <button class="btn btn-cyan" id="btn-mist">
+              [MIST TUBS]<br><span style="font-size:10px;font-weight:normal;">+12% HUMIDITY / +STREAK</span>
+            </button>
+            <button class="btn btn-emerald" id="btn-feed">
+              [FEED RATS]<br><span style="font-size:10px;font-weight:normal;">+GROWTH ALL SNAKES</span>
+            </button>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--silver-mid);">
+            <span>ENCLOSURE RELATIVE HUMIDITY</span>
+            <span id="humid-detail">68% // OPTIMAL: 65-88%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill purple" id="humid-bar" style="width:68%;"></div>
+          </div>
+        </div>
+
+        <div class="section-header cyan">
+          <span>[02] FACILITY AUTOMATION &amp; RACK UPGRADES</span>
+          <span style="font-size:11px;color:var(--silver-mid);">IDLE INFRASTRUCTURE</span>
+        </div>
+        <div class="upgrades-grid" id="upgrades-container"></div>
+
+        <div class="section-header">
+          <span>[03] COLLECTION RACK INVENTORY</span>
+          <span id="rack-count-label">0 / 24 TUBS</span>
+        </div>
+
+        <div class="rack-toolbar">
+          <div class="filter-group" id="rack-filters">
+            <button class="btn btn-sm btn-emerald" data-filter="ALL">[ALL]</button>
+            <button class="btn btn-sm" data-filter="M">[MALES]</button>
+            <button class="btn btn-sm" data-filter="F">[FEMALES]</button>
+            <button class="btn btn-sm" data-filter="BREEDERS">[BREEDING WT]</button>
+            <button class="btn btn-sm" data-filter="MULTIPLES">[MULTIPLES]</button>
+            <button class="btn btn-sm" data-filter="HETS">[POSS/HET]</button>
+            <button class="btn btn-sm" data-filter="DINKERS">[DINKERS]</button>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-cyan" id="btn-sell-dups">[SELL EXTRA DUPS]</button>
+            <button class="btn btn-sm btn-amber" id="btn-sort-rack">[SORT: VALUE]</button>
+          </div>
+        </div>
+
+        <div class="snake-grid" id="rack-grid"></div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 2: BREED (PAIRING ENGINE, INCUBATOR & SYNDICATE STUD LOANS)
+           ================================================================== -->
+      <section id="tab-breed" class="tab-pane">
+        <div class="section-header purple">
+          <span>[01] GENETIC PAIRING &amp; PUNNETT SIMULATOR</span>
+          <span>M &ge; 800g | F &ge; 1500g</span>
+        </div>
+
+        <div class="breed-selectors">
+          <div class="parent-box">
+            <div style="font-weight:bold;color:var(--cyan-bright);">[SIRE // MALE &ge; 800g]</div>
+            <select class="parent-select" id="select-sire"></select>
+            <div id="sire-preview-box" style="display:flex;gap:8px;align-items:center;">
+              <div class="snake-canvas-wrap"><canvas id="canvas-sire" width="96" height="96"></canvas></div>
+              <div id="sire-info" style="font-size:11px;color:var(--silver-mid);">NO SIRE SELECTED</div>
+            </div>
+          </div>
+
+          <div class="parent-box">
+            <div style="font-weight:bold;color:var(--amber-bright);">[DAM // FEMALE &ge; 1500g]</div>
+            <select class="parent-select" id="select-dam"></select>
+            <div id="dam-preview-box" style="display:flex;gap:8px;align-items:center;">
+              <div class="snake-canvas-wrap"><canvas id="canvas-dam" width="96" height="96"></canvas></div>
+              <div id="dam-info" style="font-size:11px;color:var(--silver-mid);">NO DAM SELECTED</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">
+            <span style="font-weight:bold;color:var(--silver-bright);">PROJECTED CLUTCH ODDS (MONTE CARLO 100x)</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-cyan" id="btn-toggle-autobreed">[AUTO-BREED: OFF]</button>
+              <button class="btn btn-sm btn-amber" id="btn-toggle-autosell">[AUTO-SELL &lt;$250: OFF]</button>
+              <button class="btn btn-purple" id="btn-pair-snakes">[LOCK PAIRING // LAY CLUTCH]</button>
+            </div>
+          </div>
+          <div id="punnett-preview" style="font-size:11px;color:var(--silver-mid);">
+            Select an adult Male (&ge;800g) and adult Female (&ge;1500g) to calculate exact allelic Punnett probabilities.
+          </div>
+        </div>
+
+        <div class="section-header emerald">
+          <span>[02] INCUBATION CHAMBERS &amp; EGG SLITTING</span>
+          <span id="clutch-count-label">0 / 12 ACTIVE CLUTCHES</span>
+        </div>
+        <div id="clutches-container"></div>
+
+        <!-- BREEDER SYNDICATE & 50/50 CLUTCH SPLIT STUD LOANS -->
+        <div class="section-header cyan" style="margin-top:14px;">
+          <span>[03] SYNDICATE STUD LOANS // 50/50 CLUTCH-SPLIT PROGRAM</span>
+          <button class="btn btn-sm btn-cyan" id="btn-refresh-syndicate">[ROTATE PARTNERS // $150]</button>
+        </div>
+        <div class="panel-box">
+          <div style="font-size:11px;color:var(--silver-mid);margin-bottom:8px;">
+            Loan one of your mature <strong>2-Gene+</strong> or <strong>World-First</strong> males (&ge;800g) to a partner master breeder's elite female. Your male stays in your rack; when the clutch hatches, you <strong>hand-pick 50% of the babies</strong> in a Clutch-Split Draft.
+          </div>
+          <label style="font-size:11px;color:var(--cyan-bright);font-weight:bold;">SELECT ELIGIBLE STUD MALE (2-GENE+ OR WORLD-FIRST, &ge;800g):</label>
+          <select class="parent-select" id="select-syndicate-stud"></select>
+          <div class="syndicate-grid" id="syndicate-partners-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 3: DEX (LIVING MORPHDEX, WORLD-FIRST REGISTRY & DINKER LAB)
+           ================================================================== -->
+      <section id="tab-dex" class="tab-pane">
+        <div class="section-header cyan">
+          <span>[01] LIVING MORPHDEX &amp; WORLD-FIRST REGISTRY</span>
+          <span id="dex-completion-label">0 DISCOVERED</span>
+        </div>
+
+        <div class="dex-stats-bar">
+          <div class="dex-stat-box">
+            <div class="tele-label">UNIQUE COMBOS</div>
+            <div class="tele-val rate" id="dex-stat-total">0</div>
+          </div>
+          <div class="dex-stat-box">
+            <div class="tele-label">WORLD-FIRSTS NAMED</div>
+            <div class="tele-val humid" id="dex-stat-wf">0</div>
+          </div>
+          <div class="dex-stat-box">
+            <div class="tele-label">PROVED DINKER GENES</div>
+            <div class="tele-val cash" id="dex-stat-dinkers">0</div>
+          </div>
+        </div>
+
+        <!-- TIERED COLLECTION PERKS -->
+        <div class="panel-box">
+          <div style="font-weight:bold;color:var(--emerald);margin-bottom:6px;">
+            TIERED MORPHDEX COLLECTION PERKS (PERMANENT PASSIVE BONUSES)
+          </div>
+          <div id="dex-perks-list"></div>
+        </div>
+
+        <!-- UNPROVEN DINKER IMPORTS & 2-GEN PROVE-OUT LAB -->
+        <div class="section-header amber">
+          <span>[02] UNPROVEN DINKER IMPORTS &amp; 2-GEN PROVE-OUT LAB</span>
+          <span>F1 CO-DOM / F2 RECESSIVE</span>
+        </div>
+        <div class="panel-box">
+          <div style="font-size:11px;color:var(--silver-mid);margin-bottom:8px;">
+            Wild/import Dinkers carry latent visual mutations. Pair a Dinker with a non-Dinker: if <strong>F1</strong> offspring express the anomaly, it proves out as <strong>Co-Dominant</strong>! If F1s look normal, pair <strong>F1 x F1</strong> (or F1 x Dinker) to hit the visual in <strong>F2</strong> and prove out a brand-new <strong>Recessive</strong> locus.
+          </div>
+          <div id="dinker-projects-list"></div>
+        </div>
+
+        <!-- SEARCHABLE MORPHDEX CATALOG -->
+        <div class="section-header purple">
+          <span>[03] DISCOVERED MORPH COMBINATIONS ARCHIVE</span>
+          <span>+25% VALUE ON NAMED WORLD-FIRSTS</span>
+        </div>
+        <div class="panel-box">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <input type="text" class="text-input" id="dex-search-input" placeholder="Search discovered morphs or World-First names..." style="flex:1;min-width:180px;" />
+            <div class="filter-group" id="dex-filters">
+              <button class="btn btn-sm btn-cyan" data-dexfilter="ALL">[ALL]</button>
+              <button class="btn btn-sm" data-dexfilter="1G">[1-GENE]</button>
+              <button class="btn btn-sm" data-dexfilter="2G">[2-GENE]</button>
+              <button class="btn btn-sm" data-dexfilter="3G">[3-GENE]</button>
+              <button class="btn btn-sm" data-dexfilter="4G">[4-GENE+]</button>
+              <button class="btn btn-sm" data-dexfilter="MREC">[MULTI-REC]</button>
+            </div>
+          </div>
+          <div class="dex-grid" id="dex-entries-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 4: AUCTION (20-SECOND LIVE EXPO AUCTIONS)
+           ================================================================== -->
+      <section id="tab-auction" class="tab-pane">
+        <div class="section-header amber">
+          <span>[01] 20-SECOND LIVE EXPO AUCTION FLOOR</span>
+          <span>SNIPE WINDOW: FINAL 5s</span>
+        </div>
+
+        <div class="auction-grid">
+          <!-- MODE A: CONSIGN YOUR SNAKE -->
+          <div class="panel-box">
+            <div style="font-weight:bold;color:var(--emerald);margin-bottom:6px;">
+              [A] CONSIGN RACK SPECIMEN
+            </div>
+            <div style="font-size:11px;color:var(--silver-mid);margin-bottom:8px;">
+              List a snake from your rack into a live 20-second bidding war against rival breeders.
+            </div>
+            <div id="player-auction-setup">
+              <select class="parent-select" id="select-consign-snake"></select>
+              <button class="btn btn-emerald btn-block" id="btn-start-consign">[START 20s CONSIGNMENT AUCTION]</button>
+            </div>
+            <div id="player-auction-live" style="display:none;">
+              <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px;">
+                <div class="snake-canvas-wrap"><canvas id="canvas-p-auc" width="96" height="96"></canvas></div>
+                <div>
+                  <div id="p-auc-name" style="font-weight:bold;color:var(--silver-bright);"></div>
+                  <div id="p-auc-timer" style="font-size:15px;font-weight:bold;color:var(--amber-bright);">20.0s</div>
+                  <div id="p-auc-bid" style="font-size:14px;font-weight:bold;color:var(--emerald);">HIGH BID: $0</div>
+                  <div id="p-auc-leader" style="font-size:11px;color:var(--cyan-bright);">RESERVE MET</div>
+                </div>
+              </div>
+              <div class="bid-feed" id="p-auc-feed"></div>
+            </div>
+          </div>
+
+          <!-- MODE B: BID ON EXPO LOT -->
+          <div class="panel-box">
+            <div style="font-weight:bold;color:var(--cyan-bright);margin-bottom:6px;">
+              [B] EXPO IMPORT LOT (BID TO ACQUIRE)
+            </div>
+            <div style="font-size:11px;color:var(--silver-mid);margin-bottom:8px;">
+              Rotating 20-second expo tables featuring multi-gene morphs, hidden 66% hets, and occasional Dinkers.
+            </div>
+            <div id="expo-auction-live">
+              <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px;">
+                <div class="snake-canvas-wrap"><canvas id="canvas-e-auc" width="96" height="96"></canvas></div>
+                <div>
+                  <div id="e-auc-name" style="font-weight:bold;color:var(--silver-bright);"></div>
+                  <div id="e-auc-tags" style="margin:2px 0;"></div>
+                  <div id="e-auc-timer" style="font-size:15px;font-weight:bold;color:var(--amber-bright);">20.0s</div>
+                  <div id="e-auc-bid" style="font-size:14px;font-weight:bold;color:var(--emerald);">CURRENT: $0</div>
+                  <div id="e-auc-leader" style="font-size:11px;color:var(--silver-mid);">LEADER: @OpeningFloor</div>
+                </div>
+              </div>
+              <div class="bid-feed" id="e-auc-feed"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <button class="btn btn-cyan" id="btn-bid-step">[BID +15%]</button>
+                <button class="btn btn-purple" id="btn-bid-jump">[SNIPE (FINAL 5s)]</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 5: TRADE (BLIND WONDER TRADE OVERNIGHT SHIPPING TUBE)
+           ================================================================== -->
+      <section id="tab-trade" class="tab-pane">
+        <div class="section-header purple">
+          <span>[01] BLIND WONDER TRADE // OVERNIGHT COURIER</span>
+          <span>1-FOR-1 MYSTERY SWAP</span>
+        </div>
+
+        <div class="panel-box">
+          <div style="font-size:12px;color:var(--silver-mid);margin-bottom:8px;">
+            Seal any specimen from your rack inside an insulated overnight shipping tube. You will immediately receive a blind return shipment from an anonymous breeder anywhere in the global network—ranging from single-gene holdbacks and sneaky 66% Possible Hets to multi-gene visual recessives and rare <strong>[DINKER // UNPROVEN]</strong> wild imports.
+          </div>
+
+          <label style="font-size:11px;color:var(--cyan-bright);font-weight:bold;">SELECT OUTBOUND SPECIMEN TO SEAL IN TUBE:</label>
+          <select class="parent-select" id="select-wonder-snake"></select>
+
+          <div id="wonder-outbound-preview" style="display:flex;gap:10px;align-items:center;margin-bottom:10px;padding:8px;background:var(--bg-void);border:1px solid var(--border-dim);">
+            <div class="snake-canvas-wrap"><canvas id="canvas-wt-out" width="96" height="96"></canvas></div>
+            <div id="wt-out-info" style="font-size:11px;color:var(--silver-mid);">SELECT A SNAKE ABOVE</div>
+          </div>
+
+          <button class="btn btn-purple btn-block" id="btn-wonder-trade">[SEAL TUBE &amp; EXECUTE BLIND WONDER TRADE]</button>
+
+          <div class="wonder-tube" id="wonder-result-box" style="display:none;">
+            <div style="font-size:11px;color:var(--purple-bright);font-weight:bold;letter-spacing:1px;margin-bottom:6px;">
+              [INBOUND COURIER TUBE UNSEALED // NEW SPECIMEN ACQUIRED]
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;justify-content:center;text-align:left;">
+              <div class="snake-canvas-wrap"><canvas id="canvas-wt-in" width="96" height="96"></canvas></div>
+              <div>
+                <div id="wt-in-name" style="font-size:14px;font-weight:bold;color:var(--emerald);"></div>
+                <div id="wt-in-meta" style="font-size:11px;color:var(--silver-mid);margin:3px 0;"></div>
+                <div id="wt-in-tags"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 6: MANUAL (MENDELIAN GUIDE & SAVE SYSTEM)
+           ================================================================== -->
+      <section id="tab-manual" class="tab-pane">
+        <div class="section-header cyan">
+          <span>[01] MENDELIAN GENETICS, PEDIGREES &amp; DINKER MANUAL</span>
+          <span>52+ LOCI ENGINE</span>
+        </div>
+
+        <div class="panel-box" style="font-size:12px;">
+          <div style="font-weight:bold;color:var(--emerald);margin-bottom:4px;">1. ALLELIC COMPLEXES (SUPER FORMS)</div>
+          <p style="margin:0 0 8px 0;color:var(--silver-mid);">
+            <strong>BEL Complex (Blue-Eyed Leucistic):</strong> Mojave, Lesser, Butter, Russo, Special, Phantom, Mystic, and Mochi share the BEL locus. Pairing any two BEL-complex alleles yields a 25% chance of a Super form—including <strong>Blue-Eyed Leucistic (BEL)</strong>, <strong>Purple Passion (Phantom x Mystic)</strong>, <strong>Crystal (Special x Mojave)</strong>, or <strong>White Diamond (Super Russo)</strong>.<br>
+            <strong>BlkEL Complex (Black-Eyed Leucistic / 8-Ball):</strong> Cinnamon, Black Pastel, Mahogany, GHI, Sulfur, Flame, and Sauce share the BlkEL allelic locus. Pairing any two yields a 25% chance of a dark <strong>Black-Eyed Leucistic / 8-Ball</strong> combo.
+          </p>
+
+          <div style="font-weight:bold;color:var(--cyan-bright);margin-bottom:4px;">2. MULTI-GENERATION PEDIGREES &amp; CBB VALUE BONUS</div>
+          <p style="margin:0 0 8px 0;color:var(--silver-mid);">
+            Every snake records its 4-generation family tree (Parents, Grandparents, Great-Grandparents) and generation tag (<code>F0 Import</code>, <code>F1 CBB</code>, <code>F2 CBB</code>, <code>F3+ CBB</code>). Captive-bred multi-generation lines earn a <strong>+5% CBB Pedigree Depth Bonus per generation</strong> (up to +25% at F5+).
+          </p>
+
+          <div style="font-weight:bold;color:var(--purple-bright);margin-bottom:4px;">3. WORLD-FIRST NAMING &amp; UNPROVEN DINKER PROVE-OUTS</div>
+          <p style="margin:0 0 8px 0;color:var(--silver-mid);">
+            <strong>World-Firsts:</strong> Every unique 2-Gene+ combo you hatch for the first time unlocks a permanent <strong>World-First Naming Prompt</strong> in the <code>DEX</code> tab, granting +25% value to all future specimens with that genetic combo.<br>
+            <strong>Dinker Prove-Outs:</strong> ~1 in 15 Wonder Trades brings an unproven wild/import <code>[DINKER]</code>. Breed <code>Dinker x Normal</code>: if F1 babies express the look, you prove out a <strong>Co-Dominant</strong> gene; if F1s look normal, breed <code>F1 x F1</code> (or <code>F1 x Dinker</code>) to hit the visual in F2 and prove out a brand-new <strong>Recessive</strong> gene.
+          </p>
+
+          <div style="font-weight:bold;color:var(--amber-bright);margin-bottom:4px;">4. SYNDICATE STUD LOANS &amp; 50/50 CLUTCH SPLITS</div>
+          <p style="margin:0;color:var(--silver-mid);">
+            Loan mature <code>2-Gene+</code> or <code>World-First</code> males (&ge;800g) on the <code>BREED</code> tab to partner breeders with high-end females. Your stud never leaves your rack, and when the clutch hatches you hand-pick <strong>50% of the babies</strong> in the Clutch-Split Draft.
+          </p>
+        </div>
+
+        <div class="section-header">
+          <span>[02] SAVE DATA ARCHIVE &amp; RECOVERY</span>
+          <span>AUTO-SAVE: 5s</span>
+        </div>
+        <div class="panel-box">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <button class="btn btn-cyan" id="btn-export-save">[EXPORT SAVE STRING]</button>
+            <button class="btn btn-emerald" id="btn-import-save">[IMPORT SAVE STRING]</button>
+          </div>
+          <textarea id="save-string-box" rows="3" placeholder="Paste exported ROYAL save payload here..." style="width:100%;background:var(--bg-void);color:var(--silver-bright);border:1px solid var(--border-mid);padding:6px;font-size:11px;margin-bottom:8px;"></textarea>
+          <button class="btn btn-amber btn-block" id="btn-hard-reset">[WIPE LAB &amp; START FRESH]</button>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 7: GOD (DEVELOPER SANDBOX & MORPH SPAWNER)
+           ================================================================== -->
+      <section id="tab-god" class="tab-pane">
+        <div class="section-header purple">
+          <span>[01] GOD MODE // DEVELOPER SANDBOX TERMINAL</span>
+          <span>OVERRIDE ACTIVE</span>
+        </div>
+
+        <div class="panel-box">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <button class="btn btn-emerald" id="god-cash-100k">[+$100,000 FUNDS]</button>
+            <button class="btn btn-emerald" id="god-cash-10m">[+$10,000,000 FUNDS]</button>
+            <button class="btn btn-cyan" id="god-grow-all">[GROW ALL TO BREEDING WT]</button>
+            <button class="btn btn-purple" id="god-hatch-all">[INSTANT INCUBATE CLUTCHES]</button>
+            <button class="btn btn-amber" id="god-spawn-dinker">[SPAWN UNPROVEN DINKER]</button>
+            <button class="btn btn-cyan" id="god-max-upgrades">[MAXIMIZE ALL UPGRADES]</button>
+          </div>
+        </div>
+
+        <div class="section-header cyan">
+          <span>[02] CUSTOM GENOTYPE INJECTOR (52+ LOCI)</span>
+          <span>DIRECT RACK SPAWN</span>
+        </div>
+        <div class="panel-box">
+          <div style="grid-template-columns:1fr 1fr;display:grid;gap:8px;margin-bottom:8px;">
+            <div>
+              <label style="font-size:11px;color:var(--silver-mid);">SEX:</label>
+              <select class="parent-select" id="god-sex" style="margin-top:2px;">
+                <option value="F">[F] FEMALE (1650g)</option>
+                <option value="M">[M] MALE (950g)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;color:var(--silver-mid);">BEL COMPLEX LOCUS:</label>
+              <select class="parent-select" id="god-bel" style="margin-top:2px;">
+                <option value="wt,wt">Wild-Type (wt / wt)</option>
+                <option value="Mojave,wt">Single Mojave</option>
+                <option value="Lesser,wt">Single Lesser</option>
+                <option value="Butter,wt">Single Butter</option>
+                <option value="Russo,wt">Single Russo</option>
+                <option value="Special,wt">Single Special</option>
+                <option value="Phantom,wt">Single Phantom</option>
+                <option value="Mystic,wt">Single Mystic</option>
+                <option value="Mochi,wt">Single Mochi</option>
+                <option value="Mojave,Lesser">BEL (Mojave / Lesser)</option>
+                <option value="Phantom,Mystic">Purple Passion (Phantom / Mystic)</option>
+                <option value="Special,Mojave">Crystal (Special / Mojave)</option>
+                <option value="Russo,Russo">White Diamond (Super Russo)</option>
+                <option value="Mojave,Mojave">Super Mojave (BEL)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <label style="font-size:11px;color:var(--silver-mid);">BlkEL COMPLEX LOCUS:</label>
+            <select class="parent-select" id="god-blk" style="margin-top:2px;">
+              <option value="wt,wt">Wild-Type (wt / wt)</option>
+              <option value="Cinnamon,wt">Single Cinnamon</option>
+              <option value="Black Pastel,wt">Single Black Pastel</option>
+              <option value="Mahogany,wt">Single Mahogany</option>
+              <option value="GHI,wt">Single GHI</option>
+              <option value="Sulfur,wt">Single Sulfur</option>
+              <option value="Flame,wt">Single Flame</option>
+              <option value="Sauce,wt">Single Sauce</option>
+              <option value="Cinnamon,Black Pastel">8-Ball (Cinnamon / Black Pastel)</option>
+              <option value="Cinnamon,Cinnamon">Super Cinnamon (BlkEL)</option>
+              <option value="GHI,Mahogany">GHI Mahogany (BlkEL)</option>
+            </select>
+          </div>
+
+          <div style="font-size:11px;color:var(--cyan-bright);font-weight:bold;margin-bottom:4px;">
+            TAP LOCI BELOW TO CYCLE: [0: WT] -&gt; [1: GENE / HET] -&gt; [2: SUPER / VISUAL]
+          </div>
+          <div class="god-grid" id="god-loci-grid"></div>
+
+          <div style="margin-top:10px;padding:8px;background:var(--bg-void);border:1px solid var(--border-mid);display:flex;gap:10px;align-items:center;">
+            <div class="snake-canvas-wrap"><canvas id="canvas-god-preview" width="96" height="96"></canvas></div>
+            <div style="flex:1;">
+              <div id="god-preview-name" style="font-weight:bold;color:var(--emerald);font-size:13px;">Wild-Type Normal</div>
+              <div id="god-preview-val" style="font-size:11px;color:var(--silver-mid);margin-top:4px;">EST. VALUE: $60</div>
+            </div>
+          </div>
+
+          <button class="btn btn-purple btn-block" id="god-spawn-btn" style="margin-top:8px;">[INJECT CUSTOM SPECIMEN INTO RACK]</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- IOS SAFARI SWIPE-SAFE 7-TAB BOTTOM NAVIGATION DOCK -->
+    <nav id="bottom-dock" aria-label="Primary Terminal Navigation">
+      <button class="nav-btn active" data-tab="lab">
+        <span>LAB</span>
+        <span class="nav-sub" id="nav-sub-lab">0/24</span>
+      </button>
+      <button class="nav-btn" data-tab="breed">
+        <span>BREED</span>
+        <span class="nav-sub" id="nav-sub-breed">0/12</span>
+      </button>
+      <button class="nav-btn dex-tab" data-tab="dex">
+        <span>DEX</span>
+        <span class="nav-sub" id="nav-sub-dex">0 WF</span>
+      </button>
+      <button class="nav-btn" data-tab="auction">
+        <span>AUCTION</span>
+        <span class="nav-sub" id="nav-sub-auc">20s</span>
+      </button>
+      <button class="nav-btn" data-tab="trade">
+        <span>TRADE</span>
+        <span class="nav-sub">WONDER</span>
+      </button>
+      <button class="nav-btn" data-tab="manual">
+        <span>MANUAL</span>
+        <span class="nav-sub">GENES</span>
+      </button>
+      <button class="nav-btn god-tab" data-tab="god">
+        <span>GOD</span>
+        <span class="nav-sub">SANDBOX</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MULTI-PURPOSE MODAL (PEDIGREE DOSSIER / WORLD-FIRST NAMING / CLUTCH SPLIT DRAFT) -->
+  <div id="modal-overlay">
+    <div id="modal-box">
+      <div class="modal-header">
+        <span id="modal-title">[TERMINAL MODAL]</span>
+        <button class="btn btn-sm btn-amber" id="modal-close">[CLOSE]</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       ROYAL // PYTHON REGIUS MENDELIAN GENETICS & IDLE SIMULATION ENGINE (v3.0)
+       Zero external dependencies, 64x64 pixel-art renderer, 52+ dynamic loci,
+       Living MorphDex, World-First naming, 4-Gen Pedigrees, Dinker 2-Gen
+       Prove-Outs, and Breeder Syndicate 50/50 Clutch-Split Stud Loans.
+       ========================================================================== */
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------------
+         1. GENETIC LOCI & ALLELIC COMPLEX DEFINITIONS (52 BASE + DYNAMIC DINKERS)
+         ------------------------------------------------------------------------ */
+      const SAVE_KEY = 'royal_python_regius_save_v3';
+
+      const BASE_LOCI_META = {
+        bel: {
+          name: 'BEL Complex',
+          type: 'allelic',
+          alleles: ['Mojave', 'Lesser', 'Butter', 'Russo', 'Special', 'Phantom', 'Mystic', 'Mochi'],
+          baseVal: 165
+        },
+        blk: {
+          name: 'BlkEL Complex',
+          type: 'allelic',
+          alleles: ['Cinnamon', 'Black Pastel', 'Mahogany', 'GHI', 'Sulfur', 'Flame', 'Sauce'],
+          baseVal: 155
+        },
+        pastel: { name: 'Pastel', type: 'inc', label: 'Pastel', superLabel: 'Super Pastel', baseVal: 95 },
+        banana: { name: 'Banana (Sex-Linked)', type: 'inc', label: 'Banana', superLabel: 'Super Banana', baseVal: 180 },
+        enchi: { name: 'Enchi', type: 'inc', label: 'Enchi', superLabel: 'Super Enchi', baseVal: 115 },
+        od: { name: 'Orange Dream', type: 'inc', label: 'Orange Dream', superLabel: 'Super OD', baseVal: 165 },
+        yb: { name: 'Yellowbelly', type: 'inc', label: 'Yellowbelly', superLabel: 'Ivory', baseVal: 110 },
+        asphalt: { name: 'Asphalt', type: 'inc', label: 'Asphalt', superLabel: 'Super Asphalt', baseVal: 155 },
+        gravel: { name: 'Gravel', type: 'inc', label: 'Gravel', superLabel: 'Super Gravel', baseVal: 150 },
+        spark: { name: 'Spark', type: 'inc', label: 'Spark', superLabel: 'Super Spark', baseVal: 160 },
+        cypress: { name: 'Cypress', type: 'inc', label: 'Cypress', superLabel: 'Super Cypress', baseVal: 185 },
+        stranger: { name: 'Stranger', type: 'inc', label: 'Stranger', superLabel: 'Super Stranger', baseVal: 265 },
+        acid: { name: 'Acid', type: 'inc', label: 'Acid', superLabel: 'Super Acid', baseVal: 225 },
+        confusion: { name: 'Confusion', type: 'inc', label: 'Confusion', superLabel: 'Super Confusion', baseVal: 235 },
+        huffman: { name: 'Huffman', type: 'inc', label: 'Huffman', superLabel: 'Super Huffman', baseVal: 165 },
+        blade: { name: 'Blade', type: 'inc', label: 'Blade', superLabel: 'Super Blade', baseVal: 145 },
+        chocolate: { name: 'Chocolate', type: 'inc', label: 'Chocolate', superLabel: 'Super Chocolate', baseVal: 135 },
+        sable: { name: 'Sable', type: 'inc', label: 'Sable', superLabel: 'Super Sable', baseVal: 130 },
+        champagne: { name: 'Champagne', type: 'inc', label: 'Champagne', superLabel: 'Super Champagne', baseVal: 180 },
+        woma: { name: 'Woma', type: 'dom', label: 'Woma', superLabel: 'Woma', baseVal: 125 },
+        calico: { name: 'Calico', type: 'dom', label: 'Calico', superLabel: 'Calico', baseVal: 145 },
+        pinstripe: { name: 'Pinstripe', type: 'dom', label: 'Pinstripe', superLabel: 'Pinstripe', baseVal: 105 },
+        spider: { name: 'Spider', type: 'dom', label: 'Spider', superLabel: 'Spider', baseVal: 115 },
+        leopard: { name: 'Leopard', type: 'inc', label: 'Leopard', superLabel: 'Super Leopard', baseVal: 145 },
+        spotnose: { name: 'Spotnose', type: 'inc', label: 'Spotnose', superLabel: 'Powerball', baseVal: 155 },
+        redstripe: { name: 'Red Stripe', type: 'inc', label: 'Red Stripe', superLabel: 'Super Red Stripe', baseVal: 155 },
+        disco: { name: 'Disco', type: 'inc', label: 'Disco', superLabel: 'Super Disco', baseVal: 140 },
+        fire: { name: 'Fire', type: 'inc', label: 'Fire', superLabel: 'Super Fire', baseVal: 135 },
+
+        piebald: { name: 'Piebald', type: 'rec', label: 'Piebald', baseVal: 430 },
+        clown: { name: 'Clown', type: 'rec', label: 'Clown', baseVal: 470 },
+        ultramel: { name: 'Ultramel', type: 'rec', label: 'Ultramel', baseVal: 440 },
+        axanthic: { name: 'Axanthic', type: 'rec', label: 'Axanthic', baseVal: 345 },
+        lavender: { name: 'Lavender', type: 'rec', label: 'Lavender', baseVal: 495 },
+        desertghost: { name: 'Desert Ghost', type: 'rec', label: 'Desert Ghost', baseVal: 550 },
+        hypo: { name: 'Hypo', type: 'rec', label: 'Hypo', baseVal: 295 },
+        monsoon: { name: 'Monsoon', type: 'rec', label: 'Monsoon', baseVal: 890 },
+        sunset: { name: 'Sunset', type: 'rec', label: 'Sunset', baseVal: 800 },
+        cryptic: { name: 'Cryptic', type: 'rec', label: 'Cryptic', baseVal: 475 },
+        puzzle: { name: 'Puzzle', type: 'rec', label: 'Puzzle', baseVal: 765 },
+        albino: { name: 'Albino', type: 'rec', label: 'Albino', baseVal: 315 },
+        toffee: { name: 'Toffee', type: 'rec', label: 'Toffee', baseVal: 395 },
+        candy: { name: 'Candy', type: 'rec', label: 'Candy', baseVal: 415 },
+        caramel: { name: 'Caramel', type: 'rec', label: 'Caramel', baseVal: 335 },
+        tristripe: { name: 'Tri-Stripe', type: 'rec', label: 'Tri-Stripe', baseVal: 685 },
+        gstripe: { name: 'Genetic Stripe', type: 'rec', label: 'Genetic Stripe', baseVal: 365 },
+        redaxanthic: { name: 'Red Axanthic', type: 'rec', label: 'Red Axanthic', baseVal: 380 },
+        monarch: { name: 'Monarch', type: 'rec', label: 'Monarch', baseVal: 730 }
+      };
+
+      const BASE_INC_DOM_KEYS = [
+        'pastel', 'banana', 'enchi', 'od', 'yb', 'asphalt', 'gravel', 'spark',
+        'cypress', 'stranger', 'acid', 'confusion', 'huffman', 'blade', 'chocolate',
+        'sable', 'champagne', 'woma', 'calico', 'pinstripe', 'spider', 'leopard',
+        'spotnose', 'redstripe', 'disco', 'fire'
+      ];
+      const BASE_RECESSIVE_KEYS = [
+        'piebald', 'clown', 'ultramel', 'axanthic', 'lavender', 'desertghost',
+        'hypo', 'monsoon', 'sunset', 'cryptic', 'puzzle', 'albino', 'toffee',
+        'candy', 'caramel', 'tristripe', 'gstripe', 'redaxanthic', 'monarch'
+      ];
+
+      function getAllLociMeta() {
+        const merged = { ...BASE_LOCI_META };
+        (state.provedDinkerGenes || []).forEach(dg => {
+          merged[dg.key] = {
+            name: dg.name,
+            type: dg.mode, // 'inc' or 'rec'
+            label: dg.name,
+            superLabel: dg.mode === 'inc' ? `Super ${dg.name}` : undefined,
+            baseVal: dg.mode === 'rec' ? 690 : 285,
+            isCustomDinker: true,
+            quirk: dg.quirk
+          };
+        });
+        return merged;
+      }
+
+      function getIncDomKeys() {
+        const dyn = (state.provedDinkerGenes || []).filter(d => d.mode === 'inc').map(d => d.key);
+        return [...BASE_INC_DOM_KEYS, ...dyn];
+      }
+
+      function getRecessiveKeys() {
+        const dyn = (state.provedDinkerGenes || []).filter(d => d.mode === 'rec').map(d => d.key);
+        return [...BASE_RECESSIVE_KEYS, ...dyn];
+      }
+
+      function getAllToggleLoci() {
+        return [...getIncDomKeys(), ...getRecessiveKeys()];
+      }
+
+      const DINKER_QUIRKS = [
+        { id: 'aberrant_stripe', label: 'Aberrant Dorsal Stripe', desc: 'Continuous fused dorsal stripe with clean lateral flanks' },
+        { id: 'granite_speckle', label: 'Granite Peppering', desc: 'Dense dark lateral scale speckling and reduced alien heads' },
+        { id: 'clear_belly', label: 'Jet-Clean Belly', desc: 'High-contrast checkered-free ivory ventral scutes' },
+        { id: 'ringer_tail', label: 'High-White Tail Ringer', desc: 'Stark depigmented band encircling the caudal peduncle' }
+      ];
+
+      const DEX_PERKS_CATALOG = [
+        {
+          id: 'perk_10',
+          title: 'I. Foundational Catalog (10 Unique Combos)',
+          desc: '+1 Minimum & Maximum Egg per Clutch',
+          check: () => Object.keys(state.morphDex).length >= 10
+        },
+        {
+          id: 'perk_25',
+          title: 'II. Regional Breeder Recognition (25 Unique Combos)',
+          desc: '+15% Starting Bid on Live Expo Auctions',
+          check: () => Object.keys(state.morphDex).length >= 25
+        },
+        {
+          id: 'perk_50',
+          title: 'III. Precision Incubation Protocol (50 Unique Combos)',
+          desc: '-15% Egg Incubation Time across all chambers',
+          check: () => Object.keys(state.morphDex).length >= 50
+        },
+        {
+          id: 'perk_100',
+          title: 'IV. Master Geneticist Archive (100 Unique Combos)',
+          desc: '+25% Base Value on all Recessive & Multi-Gene Morphs',
+          check: () => Object.keys(state.morphDex).length >= 100
+        },
+        {
+          id: 'perk_all_rec',
+          title: 'V. Recessive Vault Completion (All 19 Base Recessives)',
+          desc: '+2 Eggs per Clutch & +20% Global Passive Yield',
+          check: () => {
+            const discoveredNames = Object.values(state.morphDex).map(e => e.signature);
+            return BASE_RECESSIVE_KEYS.every(rk => {
+              const lbl = BASE_LOCI_META[rk].label;
+              return discoveredNames.some(sig => sig.split('|').includes(lbl));
+            });
+          }
+        },
+        {
+          id: 'perk_super_complex',
+          title: 'VI. Leucistic Complex Mastery (BEL + BlkEL Discovered)',
+          desc: '+30% Value on all Allelic Complex Super Forms',
+          check: () => {
+            const entries = Object.values(state.morphDex);
+            const hasBEL = entries.some(e => e.isBEL);
+            const hasBlk = entries.some(e => e.isBlkEL);
+            return hasBEL && hasBlk;
+          }
+        }
+      ];
+
+      const UPGRADES_CATALOG = [
+        {
+          id: 'thermostat',
+          name: 'Herpstat Proportional Thermostat',
+          desc: 'Increases passive sponsorship income and accelerates egg incubation speed.',
+          baseCost: 180,
+          costMult: 1.55,
+          maxLvl: 20
+        },
+        {
+          id: 'ratcolony',
+          name: 'Automated ASF & Rat Feeder Rack',
+          desc: 'Passively adds +3.5g/sec body weight per level to all growing snakes.',
+          baseCost: 240,
+          costMult: 1.6,
+          maxLvl: 18
+        },
+        {
+          id: 'arsrack',
+          name: 'ARS-7030 Tub Rack Expansion',
+          desc: 'Expands collection rack capacity by +15 tubs per level (Base: 24 tubs).',
+          baseCost: 340,
+          costMult: 1.72,
+          maxLvl: 14
+        },
+        {
+          id: 'incubator',
+          name: 'C-Serpents Pro Incubator Expansion',
+          desc: 'Expands active clutch chamber slots by +2 per level (Base: 12 slots).',
+          baseCost: 420,
+          costMult: 1.85,
+          maxLvl: 6
+        },
+        {
+          id: 'mister',
+          name: 'MistKing Ultrasonic Fogger Array',
+          desc: 'Slows humidity evaporation and raises baseline enclosure humidity floor.',
+          baseCost: 210,
+          costMult: 1.55,
+          maxLvl: 15
+        },
+        {
+          id: 'shedtest',
+          name: 'Shed-Test Genetic Sequencer',
+          desc: 'Unlocks PCR shed-DNA verification on Poss-Het snakes to confirm 100% Hets.',
+          baseCost: 650,
+          costMult: 2.2,
+          maxLvl: 3
+        },
+        {
+          id: 'autobreeder',
+          name: 'Automated Pairing & Hatcher AI',
+          desc: 'Automatically pairs ready adults and claims hatched clutches on a safe 8s cycle.',
+          baseCost: 950,
+          costMult: 2.5,
+          maxLvl: 1
+        }
+      ];
+
+      const RIVAL_HANDLES = [
+        '@RegiusVault', '@MorphLab_UK', '@PiedPiperExotics', '@ClownCartel',
+        '@LeucisticSyndicate', '@ScaleWorks', '@RecessiveKing', '@PythonMatrix',
+        '@HelixReptiles', '@BallPythonArchive', '@GenomicConstrictor'
+      ];
+
+      const SYNDICATE_BREEDERS = [
+        { handle: '@KalahariPythons', specialty: 'Double-Recessive Clown/Pied Lines' },
+        { handle: '@VanguardRegius', specialty: 'BEL & BlkEL Allelic Complexes' },
+        { handle: '@ApexBallPythons', specialty: 'Monsoon, Sunset & Puzzle Projects' },
+        { handle: '@SolsticeSerpents', specialty: 'Lavender, Ultramel & Desert Ghost' },
+        { handle: '@OnyxConstrictors', specialty: 'Stranger, Acid & GHI Dark Combos' },
+        { handle: '@CrownMorphs', specialty: 'Banana, Orange Dream & Enchi Powerhouses' }
+      ];
+
+      /* ------------------------------------------------------------------------
+         2. GAME STATE & INITIALIZATION
+         ------------------------------------------------------------------------ */
+      let state = {
+        cash: 360,
+        humidity: 68,
+        mistStreak: 0,
+        lastMistTime: 0,
+        nextSnakeId: 101,
+        nextClutchId: 1,
+        nextDinkerId: 1,
+        rackFilter: 'ALL',
+        rackSort: 'VALUE',
+        dexFilter: 'ALL',
+        dexSearch: '',
+        autoBreedEnabled: false,
+        autoSellEnabled: false,
+        upgrades: {
+          thermostat: 1,
+          ratcolony: 1,
+          arsrack: 0,
+          incubator: 0,
+          mister: 0,
+          shedtest: 0,
+          autobreeder: 0
+        },
+        snakes: [],
+        clutches: [],
+        morphDex: {},          // signature -> { signature, displayName, customName, geneCount, isBEL, isBlkEL, isMultiRec, hatchedCount, isWorldFirst }
+        dinkerProjects: {},    // dinkerId -> { id, quirk, label, mode, proved, provedGeneKey, provedName, f1Produced, f2Tested }
+        provedDinkerGenes: [], // [{ key, name, mode, quirk }]
+        syndicateOffers: [],   // [{ id, handle, specialty, femaleSnake }]
+        playerAuction: null,
+        expoAuction: null
+      };
+
+      const godSelection = {};
+      BASE_INC_DOM_KEYS.concat(BASE_RECESSIVE_KEYS).forEach(k => { godSelection[k] = 0; });
+
+      /* ------------------------------------------------------------------------
+         3. UTILITY, PEDIGREE & MENDELIAN GENETICS ENGINE
+         ------------------------------------------------------------------------ */
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function fmtMoney(n) {
+        if (n >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
+        if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
+        if (n >= 1e4) return '$' + (n / 1e3).toFixed(1) + 'K';
+        return '$' + Math.floor(n).toLocaleString();
+      }
+
+      function getGenTag(genNum) {
+        if (!genNum || genNum <= 0) return 'F0';
+        return `F${genNum}`;
+      }
+
+      function createDefaultGenes() {
+        const g = {
+          bel: ['wt', 'wt'],
+          blk: ['wt', 'wt']
+        };
+        getAllToggleLoci().forEach(k => { g[k] = 0; });
+        return g;
+      }
+
+      function normalizeGenes(genes) {
+        const clean = createDefaultGenes();
+        if (!genes) return clean;
+        if (Array.isArray(genes.bel) && genes.bel.length === 2) clean.bel = [...genes.bel];
+        if (Array.isArray(genes.blk) && genes.blk.length === 2) clean.blk = [...genes.blk];
+        getAllToggleLoci().forEach(k => {
+          if (typeof genes[k] === 'number') {
+            clean[k] = Math.max(0, Math.min(2, Math.floor(genes[k])));
+          }
+        });
+        return clean;
+      }
+
+      function createSnake({
+        sex,
+        weight,
+        genes,
+        bananaMaker = null,
+        possHets = {},
+        seed = null,
+        generation = 0,
+        pedigree = null,
+        dinker = null
+      }) {
+        return {
+          id: state.nextSnakeId++,
+          sex: sex || (Math.random() < 0.5 ? 'M' : 'F'),
+          weight: weight || 65,
+          genes: normalizeGenes(genes),
+          bananaMaker: bananaMaker,
+          possHets: { ...possHets },
+          seed: seed || randInt(10000, 999999),
+          generation: generation || 0,
+          pedigree: pedigree || {
+            sire: 'Wild / Foundation Import',
+            dam: 'Wild / Foundation Import',
+            paternalGrandparents: 'Unknown x Unknown',
+            maternalGrandparents: 'Unknown x Unknown',
+            greatGrandparents: 'F0 Wild Stock'
+          },
+          dinker: dinker || null // { id, quirk, copies: 1|2, possHet: boolean }
+        };
+      }
+
+      function analyzePhenotype(snake) {
+        const g = normalizeGenes(snake.genes);
+        const lociMeta = getAllLociMeta();
+        const incDomKeys = getIncDomKeys();
+        const recKeys = getRecessiveKeys();
+
+        const visualParts = [];
+        const hetParts = [];
+        const possParts = [];
+        let isBEL = false;
+        let isBlkEL = false;
+        let isSuperForm = false;
+        let geneCount = 0;
+        let visualRecessiveCount = 0;
+
+        // 1. BEL Complex
+        const b1 = g.bel[0];
+        const b2 = g.bel[1];
+        if (b1 !== 'wt' && b2 !== 'wt') {
+          isBEL = true;
+          isSuperForm = true;
+          geneCount += 2;
+          const pairSet = [b1, b2].sort().join('+');
+          if (pairSet === 'Mystic+Phantom') {
+            visualParts.push('Purple Passion');
+          } else if (pairSet === 'Mojave+Special') {
+            visualParts.push('Crystal');
+          } else if (b1 === 'Russo' && b2 === 'Russo') {
+            visualParts.push('White Diamond (BEL)');
+          } else if (b1 === b2) {
+            visualParts.push(`Super ${b1} (BEL)`);
+          } else {
+            visualParts.push(`Blue-Eyed Leucistic (${b1}/${b2})`);
+          }
+        } else if (b1 !== 'wt' || b2 !== 'wt') {
+          geneCount += 1;
+          visualParts.push(b1 !== 'wt' ? b1 : b2);
+        }
+
+        // 2. BlkEL Complex
+        const k1 = g.blk[0];
+        const k2 = g.blk[1];
+        if (k1 !== 'wt' && k2 !== 'wt') {
+          isBlkEL = true;
+          isSuperForm = true;
+          geneCount += 2;
+          const kPair = [k1, k2].sort().join('+');
+          if (kPair === 'Cinnamon+Black Pastel') {
+            visualParts.push('8-Ball (BlkEL)');
+          } else if (k1 === k2) {
+            visualParts.push(`Super ${k1} (BlkEL)`);
+          } else {
+            visualParts.push(`Black-Eyed Leucistic (${k1}/${k2})`);
+          }
+        } else if (k1 !== 'wt' || k2 !== 'wt') {
+          geneCount += 1;
+          visualParts.push(k1 !== 'wt' ? k1 : k2);
+        }
+
+        // 3. Incomplete Dominant & Dominant Loci
+        incDomKeys.forEach(key => {
+          const count = g[key] || 0;
+          if (count > 0 && lociMeta[key]) {
+            const meta = lociMeta[key];
+            geneCount += count;
+            if (count === 2 && meta.type === 'inc') {
+              isSuperForm = true;
+              visualParts.push(meta.superLabel);
+            } else {
+              let lbl = meta.label;
+              if (key === 'banana' && snake.sex === 'M' && snake.bananaMaker) {
+                lbl += ` (${snake.bananaMaker})`;
+              }
+              visualParts.push(lbl);
+            }
+          }
+        });
+
+        // 4. Recessive Loci & Hets
+        recKeys.forEach(key => {
+          const count = g[key] || 0;
+          const meta = lociMeta[key];
+          if (!meta) return;
+          const possPct = (snake.possHets && snake.possHets[key]) || 0;
+          if (count === 2) {
+            geneCount += 2;
+            visualRecessiveCount += 1;
+            visualParts.push(meta.label);
+          } else if (possPct > 0) {
+            possParts.push(`${possPct}% Het ${meta.label}`);
+          } else if (count === 1) {
+            hetParts.push(`100% Het ${meta.label}`);
+          }
+        });
+
+        // 5. Unproved Dinker Status
+        let dinkerTag = null;
+        if (snake.dinker && state.dinkerProjects[snake.dinker.id] && !state.dinkerProjects[snake.dinker.id].proved) {
+          const proj = state.dinkerProjects[snake.dinker.id];
+          if (snake.dinker.visual) {
+            dinkerTag = `DINKER #${proj.id} (${proj.quirkLabel})`;
+            visualParts.push(`Dinker #${proj.id}`);
+          } else if (snake.dinker.carrier) {
+            dinkerTag = `100% Het Dinker #${proj.id}`;
+            hetParts.push(`100% Het Dinker #${proj.id}`);
+          }
+        }
+
+        const signature = visualParts.length > 0 ? [...visualParts].sort().join('|') : 'Wild-Type Normal';
+        const dexEntry = state.morphDex ? state.morphDex[signature] : null;
+        const customMorphName = dexEntry && dexEntry.customName ? dexEntry.customName : null;
+
+        let fullName = visualParts.length > 0 ? visualParts.join(' ') : 'Wild-Type Normal';
+        if (hetParts.length > 0) fullName += ' ' + hetParts.join(' ');
+        if (possParts.length > 0) fullName += ' ' + possParts.join(' ');
+
+        const shortName = visualParts.length > 0
+          ? visualParts.join(' ')
+          : (hetParts.length > 0 ? `Normal ${hetParts.join(' ')}` : (possParts.length > 0 ? `Normal ${possParts.join(' ')}` : 'Wild-Type Normal'));
+
+        return {
+          fullName,
+          shortName,
+          signature,
+          customMorphName,
+          visualParts,
+          hetParts,
+          possParts,
+          isBEL,
+          isBlkEL,
+          isSuperForm,
+          geneCount,
+          visualRecessiveCount,
+          dinkerTag
+        };
+      }
+
+      function calculateSnakeValue(snake) {
+        const g = normalizeGenes(snake.genes);
+        const pheno = analyzePhenotype(snake);
+        const lociMeta = getAllLociMeta();
+        let val = 65;
+
+        // BEL complex
+        const bCount = (g.bel[0] !== 'wt' ? 1 : 0) + (g.bel[1] !== 'wt' ? 1 : 0);
+        if (bCount === 2) val += 590;
+        else if (bCount === 1) val += lociMeta.bel.baseVal;
+
+        // BlkEL complex
+        const kCount = (g.blk[0] !== 'wt' ? 1 : 0) + (g.blk[1] !== 'wt' ? 1 : 0);
+        if (kCount === 2) val += 540;
+        else if (kCount === 1) val += lociMeta.blk.baseVal;
+
+        // Inc / Dom
+        getIncDomKeys().forEach(k => {
+          const c = g[k] || 0;
+          const meta = lociMeta[k];
+          if (!meta) return;
+          if (c === 1) val += meta.baseVal;
+          else if (c === 2) val += meta.baseVal * 2.8;
+        });
+
+        // Recessives & Hets
+        getRecessiveKeys().forEach(k => {
+          const c = g[k] || 0;
+          const meta = lociMeta[k];
+          if (!meta) return;
+          const poss = (snake.possHets && snake.possHets[k]) || 0;
+          if (c === 2) {
+            val += meta.baseVal;
+          } else if (poss > 0) {
+            val += Math.round(meta.baseVal * (poss === 66 ? 0.24 : 0.14));
+          } else if (c === 1) {
+            val += Math.round(meta.baseVal * 0.38);
+          }
+        });
+
+        // Unproved Dinker value premium
+        if (snake.dinker && state.dinkerProjects[snake.dinker.id] && !state.dinkerProjects[snake.dinker.id].proved) {
+          val += snake.dinker.visual ? 340 : 120;
+        }
+
+        // Multi-gene exponential synergy
+        if (pheno.geneCount >= 2) {
+          val *= Math.pow(1.26, pheno.geneCount - 1);
+        }
+
+        // World-First Named Morph Bonus (+25%)
+        if (pheno.customMorphName) {
+          val *= 1.25;
+        }
+
+        // MorphDex Tiered Perk Bonuses
+        if (DEX_PERKS_CATALOG[3].check() && (pheno.visualRecessiveCount >= 1 || pheno.geneCount >= 2)) {
+          val *= 1.25;
+        }
+        if (DEX_PERKS_CATALOG[5].check() && (pheno.isBEL || pheno.isBlkEL || pheno.isSuperForm)) {
+          val *= 1.30;
+        }
+
+        // Multi-Generation CBB Pedigree Depth Bonus (+5% per generation up to +25%)
+        const genBonus = Math.min(0.25, (snake.generation || 0) * 0.05);
+        val *= (1 + genBonus);
+
+        // Breeding weight & Female premium
+        if (snake.sex === 'F' && snake.weight >= 1500) val *= 1.35;
+        else if (snake.sex === 'M' && snake.weight >= 800) val *= 1.15;
+
+        return Math.round(val);
+      }
+
+      function registerMorphInDex(snake, source = 'HATCHED') {
+        const pheno = analyzePhenotype(snake);
+        if (pheno.signature === 'Wild-Type Normal') return null;
+
+        const existing = state.morphDex[pheno.signature];
+        if (!existing) {
+          const isWorldFirst = source === 'HATCHED' && (pheno.geneCount >= 2 || pheno.visualRecessiveCount >= 2);
+          state.morphDex[pheno.signature] = {
+            signature: pheno.signature,
+            displayName: pheno.shortName,
+            customName: null,
+            geneCount: pheno.geneCount,
+            isBEL: pheno.isBEL,
+            isBlkEL: pheno.isBlkEL,
+            isMultiRec: pheno.visualRecessiveCount >= 2,
+            hatchedCount: source === 'HATCHED' ? 1 : 0,
+            isWorldFirst: isWorldFirst
+          };
+          return state.morphDex[pheno.signature];
+        } else {
+          if (source === 'HATCHED') {
+            existing.hatchedCount += 1;
+            if (!existing.isWorldFirst && (pheno.geneCount >= 2 || pheno.visualRecessiveCount >= 2)) {
+              existing.isWorldFirst = true;
+            }
+          }
+          return null;
+        }
+      }
+
+      function createRandomDinker(sex = null, weight = 180) {
+        const quirkObj = pick(DINKER_QUIRKS);
+        const mode = Math.random() < 0.5 ? 'inc' : 'rec';
+        const dinkerId = state.nextDinkerId++;
+        state.dinkerProjects[dinkerId] = {
+          id: dinkerId,
+          quirk: quirkObj.id,
+          quirkLabel: quirkObj.label,
+          quirkDesc: quirkObj.desc,
+          mode: mode, // hidden truth: 'inc' (co-dominant) or 'rec' (recessive)
+          proved: false,
+          provedGeneKey: null,
+          provedName: null,
+          f1Produced: 0,
+          f2Tested: 0
+        };
+        return createSnake({
+          sex: sex || (Math.random() < 0.5 ? 'M' : 'F'),
+          weight: weight,
+          genes: createDefaultGenes(),
+          generation: 0,
+          dinker: { id: dinkerId, quirk: quirkObj.id, visual: true, carrier: true }
+        });
+      }
+
+      function passSingleAllele(count) {
+        if (count === 2) return 1;
+        if (count === 1) return Math.random() < 0.5 ? 1 : 0;
+        return 0;
+      }
+
+      function buildChildPedigree(sire, dam) {
+        const sPheno = analyzePhenotype(sire);
+        const dPheno = analyzePhenotype(dam);
+        const sLabel = `#${sire.id} ${sPheno.shortName} (${getGenTag(sire.generation)})`;
+        const dLabel = `#${dam.id} ${dPheno.shortName} (${getGenTag(dam.generation)})`;
+        const sGP = sire.pedigree ? `${sire.pedigree.sire.split(' ')[0]} x ${sire.pedigree.dam.split(' ')[0]}` : 'F0 Import';
+        const dGP = dam.pedigree ? `${dam.pedigree.sire.split(' ')[0]} x ${dam.pedigree.dam.split(' ')[0]}` : 'F0 Import';
+        const sGGP = sire.pedigree ? sire.pedigree.paternalGrandparents : 'F0 Line';
+        const dGGP = dam.pedigree ? dam.pedigree.maternalGrandparents : 'F0 Line';
+        return {
+          sire: sLabel,
+          dam: dLabel,
+          paternalGrandparents: sGP,
+          maternalGrandparents: dGP,
+          greatGrandparents: `${sGGP} // ${dGGP}`
+        };
+      }
+
+      function breedOffspring(sire, dam, isSimulation = false) {
+        const sg = normalizeGenes(sire.genes);
+        const dg = normalizeGenes(dam.genes);
+        const lociMeta = getAllLociMeta();
+        const childGenes = createDefaultGenes();
+        const childPossHets = {};
+
+        // 1. BEL Allelic Complex
+        childGenes.bel = [pick(sg.bel), pick(dg.bel)];
+
+        // 2. BlkEL Allelic Complex
+        childGenes.blk = [pick(sg.blk), pick(dg.blk)];
+
+        // 3. Inc-Dom & Dom
+        getIncDomKeys().forEach(k => {
+          const a1 = passSingleAllele(sg[k] || 0);
+          const a2 = passSingleAllele(dg[k] || 0);
+          const meta = lociMeta[k];
+          if (!meta) return;
+          childGenes[k] = meta.type === 'dom' ? Math.min(1, a1 + a2) : (a1 + a2);
+        });
+
+        // 4. Recessives + Possible Het tracking
+        getRecessiveKeys().forEach(k => {
+          const sCopies = sg[k] || 0;
+          const dCopies = dg[k] || 0;
+          const a1 = passSingleAllele(sCopies);
+          const a2 = passSingleAllele(dCopies);
+          const total = a1 + a2;
+          childGenes[k] = total;
+
+          if (total < 2) {
+            if (sCopies === 2 || dCopies === 2) {
+              // Guaranteed 100% Het
+            } else if (sCopies === 1 && dCopies === 1) {
+              childPossHets[k] = 66;
+            } else if ((sCopies === 1 && dCopies === 0) || (sCopies === 0 && dCopies === 1)) {
+              childPossHets[k] = 50;
+            }
+          }
+        });
+
+        // 5. Unproved Dinker 2-Generation Inheritance Logic
+        let childDinker = null;
+        const activeDinkerId = (sire.dinker && state.dinkerProjects[sire.dinker.id] && !state.dinkerProjects[sire.dinker.id].proved)
+          ? sire.dinker.id
+          : ((dam.dinker && state.dinkerProjects[dam.dinker.id] && !state.dinkerProjects[dam.dinker.id].proved) ? dam.dinker.id : null);
+
+        if (activeDinkerId) {
+          const proj = state.dinkerProjects[activeDinkerId];
+          const sAllele = (sire.dinker && sire.dinker.id === activeDinkerId)
+            ? (sire.dinker.visual && proj.mode === 'rec' ? 1 : (Math.random() < 0.5 ? 1 : 0))
+            : 0;
+          const dAllele = (dam.dinker && dam.dinker.id === activeDinkerId)
+            ? (dam.dinker.visual && proj.mode === 'rec' ? 1 : (Math.random() < 0.5 ? 1 : 0))
+            : 0;
+          const totalDinkerCopies = sAllele + dAllele;
+
+          if (totalDinkerCopies > 0) {
+            if (proj.mode === 'inc') {
+              // Co-Dominant Dinker: immediately visual in F1!
+              childDinker = { id: activeDinkerId, quirk: proj.quirk, visual: true, carrier: true, copies: totalDinkerCopies };
+            } else {
+              // Recessive Dinker: visual only if 2 copies (F2), otherwise 100% Het carrier in F1
+              if (totalDinkerCopies === 2) {
+                childDinker = { id: activeDinkerId, quirk: proj.quirk, visual: true, carrier: true, copies: 2 };
+              } else {
+                childDinker = { id: activeDinkerId, quirk: proj.quirk, visual: false, carrier: true, copies: 1 };
+              }
+            }
+          }
+        }
+
+        // 6. Sex Determination + Sex-Linked Banana Inheritance
+        let childSex = Math.random() < 0.5 ? 'M' : 'F';
+        let childBananaMaker = null;
+
+        if ((sg.banana || 0) >= 1 && (dg.banana || 0) === 0) {
+          const maker = sire.bananaMaker || 'MM';
+          if (childGenes.banana >= 1) {
+            childSex = maker === 'MM' ? (Math.random() < 0.94 ? 'M' : 'F') : (Math.random() < 0.94 ? 'F' : 'M');
+            if (childSex === 'M') childBananaMaker = maker;
+          } else {
+            childSex = maker === 'MM' ? (Math.random() < 0.94 ? 'F' : 'M') : (Math.random() < 0.94 ? 'M' : 'F');
+          }
+        } else if (childGenes.banana >= 1 && childSex === 'M') {
+          childBananaMaker = Math.random() < 0.5 ? 'MM' : 'FM';
+        }
+
+        const nextGen = Math.max(sire.generation || 0, dam.generation || 0) + 1;
+
+        if (isSimulation) {
+          return {
+            sex: childSex,
+            weight: 65,
+            genes: childGenes,
+            bananaMaker: childBananaMaker,
+            possHets: childPossHets,
+            generation: nextGen,
+            dinker: childDinker
+          };
+        }
+
+        return createSnake({
+          sex: childSex,
+          weight: 65,
+          genes: childGenes,
+          bananaMaker: childBananaMaker,
+          possHets: childPossHets,
+          generation: nextGen,
+          pedigree: buildChildPedigree(sire, dam),
+          dinker: childDinker
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         4. 64x64 PIXEL-ART ANATOMICAL BALL PYTHON CANVAS RENDERER
+         ------------------------------------------------------------------------ */
+      function seededRng(seed) {
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return function () {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+
+      function computeMorphPalette(snake) {
+        const g = normalizeGenes(snake.genes);
+        const pheno = analyzePhenotype(snake);
+
+        let baseColor = '#7d5b34';
+        let dorsalColor = '#241910';
+        let alienBlush = '#9e7645';
+        let bellyColor = '#ece2c8';
+        let eyeColor = '#1b140e';
+        let patternType = 'normal';
+
+        if (pheno.isBEL) {
+          baseColor = '#f4f6f9';
+          dorsalColor = '#e2e8f0';
+          alienBlush = '#ffffff';
+          eyeColor = '#06b6d4';
+          patternType = 'leucistic';
+        } else if (pheno.isBlkEL) {
+          baseColor = '#18181b';
+          dorsalColor = '#09090b';
+          alienBlush = '#27272a';
+          eyeColor = '#090b0d';
+          patternType = 'solid_dark';
+        } else {
+          if (g.yb === 2 || g.asphalt === 2 || g.gravel === 2 || g.spark === 2) {
+            baseColor = '#f3ebd8';
+            dorsalColor = '#d4be8d';
+            alienBlush = '#faf6eb';
+            patternType = 'ivory';
+          } else if (g.champagne >= 1) {
+            baseColor = '#d4af7a';
+            dorsalColor = '#c2995f';
+            alienBlush = '#ebd0a6';
+            patternType = 'champagne';
+          } else {
+            if (g.albino === 2) {
+              baseColor = '#f6df54';
+              dorsalColor = '#f4f1ea';
+              alienBlush = '#ff981a';
+              eyeColor = '#a855f7';
+            } else if (g.toffee === 2 || g.candy === 2) {
+              baseColor = '#c58af9';
+              dorsalColor = '#f6c844';
+              alienBlush = '#9d5ce5';
+              eyeColor = '#a855f7';
+            } else if (g.lavender === 2) {
+              baseColor = '#c7a4e0';
+              dorsalColor = '#f4c430';
+              alienBlush = '#d8b4fe';
+              eyeColor = '#a855f7';
+            } else if (g.caramel === 2) {
+              baseColor = '#d98a2b';
+              dorsalColor = '#7e4866';
+              alienBlush = '#f5a642';
+              eyeColor = '#d97706';
+            } else if (g.ultramel === 2) {
+              baseColor = '#d88c3a';
+              dorsalColor = '#6e3b2e';
+              alienBlush = '#f3b35c';
+            } else if (g.sunset === 2 || g.monarch === 2) {
+              baseColor = '#d45a1c';
+              dorsalColor = '#3f1509';
+              alienBlush = '#f07c29';
+            } else if (g.banana >= 1) {
+              baseColor = g.banana === 2 ? '#f7d969' : '#e6be53';
+              dorsalColor = g.banana === 2 ? '#d9a5c7' : '#9c7896';
+              alienBlush = '#f9e58c';
+            } else if (g.pastel >= 1) {
+              baseColor = g.pastel === 2 ? '#e5c158' : '#bfa048';
+              dorsalColor = g.pastel === 2 ? '#4d3a24' : '#362717';
+              alienBlush = '#ebd178';
+            } else if (g.od >= 1 || g.redstripe >= 1 || g.cypress >= 1) {
+              baseColor = '#cf7d2b';
+              dorsalColor = '#2b1b12';
+              alienBlush = '#eb9c44';
+            } else if (g.stranger >= 1 || g.acid >= 1 || g.confusion >= 1) {
+              baseColor = '#5c4632';
+              dorsalColor = '#17110d';
+              alienBlush = '#7a5f46';
+            } else if (g.bel[0] !== 'wt' || g.bel[1] !== 'wt') {
+              baseColor = '#9b8259';
+              dorsalColor = '#35291c';
+              alienBlush = '#c4ab7e';
+            } else if (g.blk[0] !== 'wt' || g.blk[1] !== 'wt') {
+              baseColor = '#594433';
+              dorsalColor = '#1c140e';
+              alienBlush = '#7a5f49';
+            }
+
+            if (g.desertghost === 2 || g.hypo === 2) {
+              baseColor = '#d6b46c';
+              dorsalColor = '#5c4b3b';
+              alienBlush = '#ecd092';
+            }
+            if (g.axanthic === 2 || g.redaxanthic === 2) {
+              baseColor = g.redaxanthic === 2 ? '#8f847d' : '#949aa1';
+              dorsalColor = '#22252a';
+              alienBlush = '#c4cad1';
+            }
+
+            if (g.clown === 2 || g.cryptic === 2) patternType = 'clown';
+            else if (g.tristripe === 2 || g.gstripe === 2) patternType = 'tristripe';
+            else if (g.pinstripe >= 1) patternType = 'pinstripe';
+            else if (g.puzzle === 2) patternType = 'puzzle';
+            else if (g.spider >= 1 || g.woma >= 1) patternType = 'spider';
+            else if (g.leopard >= 1 || g.spotnose >= 1 || g.stranger >= 1) patternType = 'leopard';
+            else if (g.enchi >= 1 || g.blade >= 1) patternType = 'banded';
+          }
+        }
+
+        // Check active or proved Dinker quirk visual modifiers
+        let dinkerQuirk = null;
+        if (snake.dinker && snake.dinker.visual) {
+          dinkerQuirk = snake.dinker.quirk;
+        } else {
+          (state.provedDinkerGenes || []).forEach(dg => {
+            if ((g[dg.key] || 0) >= 1) dinkerQuirk = dg.quirk;
+          });
+        }
+
+        return {
+          baseColor,
+          dorsalColor,
+          alienBlush,
+          bellyColor,
+          eyeColor,
+          patternType,
+          isPied: g.piebald === 2,
+          isCalico: g.calico >= 1,
+          isMonsoon: g.monsoon === 2,
+          isBanana: g.banana >= 1,
+          dinkerQuirk
+        };
+      }
+
+      // Offscreen 64x64 pixel-art buffer scaled crisply onto display canvases
+      const offscreen64 = document.createElement('canvas');
+      offscreen64.width = 64;
+      offscreen64.height = 64;
+      const offCtx64 = offscreen64.getContext('2d');
+
+      function plotPx(ctx, x, y, color) {
+        const px = Math.round(x);
+        const py = Math.round(y);
+        if (px < 0 || px >= 64 || py < 0 || py >= 64) return;
+        ctx.fillStyle = color;
+        ctx.fillRect(px, py, 1, 1);
+      }
+
+      function fillPixelDisc(ctx, cx, cy, r, color) {
+        const r2 = r * r;
+        const minX = Math.max(0, Math.floor(cx - r));
+        const maxX = Math.min(63, Math.ceil(cx + r));
+        const minY = Math.max(0, Math.floor(cy - r));
+        const maxY = Math.min(63, Math.ceil(cy + r));
+        ctx.fillStyle = color;
+        for (let y = minY; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            const dx = x - cx;
+            const dy = y - cy;
+            if (dx * dx + dy * dy <= r2) {
+              ctx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+      }
+
+      function renderSnakeCanvas(canvas, snake) {
+        if (!canvas || !snake) return;
+        const ctx = offCtx64;
+        const rng = seededRng(snake.seed || 12345);
+        const pal = computeMorphPalette(snake);
+
+        ctx.fillStyle = '#0a0c0e';
+        ctx.fillRect(0, 0, 64, 64);
+
+        // Subtle enclosure substrate pixel grid
+        ctx.fillStyle = '#12171f';
+        for (let g = 8; g < 64; g += 8) {
+          ctx.fillRect(g, 0, 1, 64);
+          ctx.fillRect(0, g, 64, 1);
+        }
+
+        const cx = 32;
+        const cy = 34;
+        const samples = 135;
+        const maxTheta = Math.PI * 4.2;
+        const pts = [];
+
+        for (let i = 0; i <= samples; i++) {
+          const t = i / samples;
+          const theta = 0.4 + t * maxTheta;
+          const r = 22.5 * (1 - t * 0.72);
+          const x = cx + Math.cos(theta) * r * 1.12;
+          const y = cy + Math.sin(theta) * r * 0.88;
+          let radius = 5.5 * Math.sin(Math.pow(t, 0.65) * Math.PI * 0.86 + 0.14);
+          if (t > 0.86) {
+            const neckProgress = (t - 0.86) / 0.14;
+            radius = 3.6 - neckProgress * 0.8;
+          }
+          pts.push({ x, y, r: Math.max(1.4, radius), t });
+        }
+
+        const neckEnd = pts[pts.length - 1];
+        const headX = cx + 4;
+        const headY = cy - 3;
+        const neckSteps = 8;
+        for (let n = 1; n <= neckSteps; n++) {
+          const nt = n / neckSteps;
+          pts.push({
+            x: neckEnd.x + (headX - neckEnd.x) * nt,
+            y: neckEnd.y + (headY - neckEnd.y) * nt,
+            r: 2.8 - nt * 0.3,
+            t: 1
+          });
+        }
+
+        // Drop shadow under coils
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          fillPixelDisc(ctx, p.x + 1, p.y + 2, p.r + 0.4, '#050608');
+        }
+
+        const piedZones = pal.isPied ? [[0.14, 0.35], [0.54, 0.75]] : [];
+
+        // Draw coiled body segments from tail to neck
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          const inPied = piedZones.some(z => p.t >= z[0] && p.t <= z[1]);
+          const isRinger = pal.dinkerQuirk === 'ringer_tail' && p.t >= 0.08 && p.t <= 0.14;
+
+          fillPixelDisc(ctx, p.x, p.y, p.r + 0.65, '#07090c');
+
+          if (inPied || isRinger) {
+            fillPixelDisc(ctx, p.x, p.y, p.r, '#f8fafc');
+            continue;
+          }
+
+          // Ventral cream belly edge
+          const bellyCol = pal.dinkerQuirk === 'clear_belly' ? '#ffffff' : pal.bellyColor;
+          fillPixelDisc(ctx, p.x, p.y + p.r * 0.28, p.r * 0.88, bellyCol);
+
+          // Main ground color
+          fillPixelDisc(ctx, p.x, p.y - p.r * 0.08, p.r * 0.94, pal.baseColor);
+
+          // Calico lateral white blushing
+          if (pal.isCalico && i % 4 === 0) {
+            fillPixelDisc(ctx, p.x, p.y + p.r * 0.35, p.r * 0.45, '#f1f5f9');
+          }
+
+          // Dorsal & lateral pattern layers
+          if (pal.isMonsoon) {
+            fillPixelDisc(ctx, p.x + (rng() - 0.5) * p.r * 0.7, p.y + (rng() - 0.5) * p.r * 0.7, p.r * 0.36, pal.dorsalColor);
+          } else if (pal.patternType === 'clown' || pal.patternType === 'tristripe' || pal.dinkerQuirk === 'aberrant_stripe') {
+            fillPixelDisc(ctx, p.x, p.y - p.r * 0.12, p.r * 0.5, pal.dorsalColor);
+            if (pal.patternType === 'clown' && i % 7 === 0) {
+              fillPixelDisc(ctx, p.x, p.y + p.r * 0.34, p.r * 0.28, pal.alienBlush);
+            }
+          } else if (pal.patternType === 'pinstripe' || pal.patternType === 'spider') {
+            if (i % 2 === 0) {
+              fillPixelDisc(ctx, p.x, p.y - p.r * 0.14, p.r * 0.26, pal.dorsalColor);
+            }
+          } else if (pal.patternType === 'leopard' || pal.patternType === 'puzzle') {
+            if (i % 4 === 0) {
+              fillPixelDisc(ctx, p.x + (rng() - 0.5) * 1.8, p.y - p.r * 0.1, p.r * 0.55, pal.dorsalColor);
+            }
+          } else if (pal.patternType === 'normal' || pal.patternType === 'banded') {
+            const freq = pal.patternType === 'banded' ? 9 : 7;
+            const mod = i % freq;
+            if (mod < 3) {
+              fillPixelDisc(ctx, p.x, p.y - p.r * 0.08, p.r * 0.78, pal.dorsalColor);
+              if (mod === 1) {
+                fillPixelDisc(ctx, p.x, p.y + p.r * 0.24, p.r * 0.36, pal.alienBlush);
+                plotPx(ctx, p.x, p.y + p.r * 0.24, pal.dorsalColor);
+              }
+            }
+          }
+
+          // Granite Dinker speckling
+          if (pal.dinkerQuirk === 'granite_speckle' && i % 3 === 0) {
+            plotPx(ctx, p.x + (rng() - 0.5) * p.r, p.y + (rng() - 0.5) * p.r, pal.dorsalColor);
+          }
+
+          // Banana freckles
+          if (pal.isBanana && i % 10 === 0) {
+            plotPx(ctx, p.x + (rng() - 0.5) * p.r, p.y + (rng() - 0.5) * p.r, '#181412');
+          }
+
+          // Subtle dorsal pixel highlight
+          plotPx(ctx, p.x - p.r * 0.2, p.y - p.r * 0.35, 'rgba(255,255,255,0.16)');
+        }
+
+        // Pixel-art anatomical head with neck constriction, head stamp, labial pits & eyes
+        fillPixelDisc(ctx, headX - 1, headY, 3.8, '#07090c');
+        fillPixelDisc(ctx, headX + 3, headY, 2.7, '#07090c');
+        fillPixelDisc(ctx, headX - 1, headY, 3.1, pal.baseColor);
+        fillPixelDisc(ctx, headX + 3, headY, 2.0, pal.baseColor);
+
+        if (pal.patternType !== 'leucistic' && pal.patternType !== 'ivory') {
+          fillPixelDisc(ctx, headX - 1, headY, 1.8, pal.dorsalColor);
+          plotPx(ctx, headX - 2, headY, pal.alienBlush);
+          plotPx(ctx, headX - 1, headY, pal.alienBlush);
+        }
+
+        // Heat-sensing labial pits on snout tip
+        plotPx(ctx, headX + 4, headY - 1, '#090b0d');
+        plotPx(ctx, headX + 4, headY + 1, '#090b0d');
+
+        // Eyes + specular highlights
+        plotPx(ctx, headX + 1, headY - 2, pal.eyeColor);
+        plotPx(ctx, headX + 1, headY + 2, pal.eyeColor);
+        plotPx(ctx, headX + 2, headY - 2, '#ffffff');
+        plotPx(ctx, headX + 2, headY + 2, '#ffffff');
+
+        // Scale 64x64 pixel-art buffer cleanly onto target canvas
+        const outCtx = canvas.getContext('2d');
+        outCtx.imageSmoothingEnabled = false;
+        outCtx.clearRect(0, 0, canvas.width, canvas.height);
+        outCtx.drawImage(offscreen64, 0, 0, canvas.width, canvas.height);
+      }
+
+      function renderEggCanvas(canvas, egg) {
+        if (!canvas) return;
+        const ctx = offCtx64;
+        ctx.fillStyle = '#0a0c0e';
+        ctx.fillRect(0, 0, 64, 64);
+
+        // Pixel-art egg shell
+        for (let y = 12; y <= 52; y++) {
+          for (let x = 16; x <= 48; x++) {
+            const dx = (x - 32) / 14;
+            const dy = (y - 32) / 19;
+            const d = dx * dx + dy * dy;
+            if (d <= 1.08) {
+              ctx.fillStyle = d > 0.92 ? '#050709' : (dx > 0.25 ? '#cfc7b4' : '#e7e2d5');
+              ctx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+
+        if (egg.slit) {
+          const pal = computeMorphPalette(egg.snake);
+          for (let y = 21; y <= 43; y++) {
+            for (let x = 25; x <= 39; x++) {
+              const dx = (x - 32) / 6;
+              const dy = (y - 32) / 10;
+              const d = dx * dx + dy * dy;
+              if (d <= 1.0) {
+                ctx.fillStyle = d > 0.72 ? '#140f0c' : ((x + y) % 5 === 0 ? pal.dorsalColor : pal.baseColor);
+                ctx.fillRect(x, y, 1, 1);
+              }
+            }
+          }
+        }
+
+        const outCtx = canvas.getContext('2d');
+        outCtx.imageSmoothingEnabled = false;
+        outCtx.clearRect(0, 0, canvas.width, canvas.height);
+        outCtx.drawImage(offscreen64, 0, 0, canvas.width, canvas.height);
+      }
+
+      /* ------------------------------------------------------------------------
+         5. ECONOMY, PASSIVE RATES & TOAST NOTIFICATIONS
+         ------------------------------------------------------------------------ */
+      let toastTimeout = null;
+      function showToast(msg, type = 'info') {
+        const bar = document.getElementById('toast-bar');
+        if (!bar) return;
+        bar.textContent = msg;
+        bar.className = type === 'warn' ? 'warn' : (type === 'rare' ? 'rare' : '');
+        bar.style.display = 'block';
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          bar.style.display = 'none';
+        }, 3200);
+      }
+
+      function getRackCapacity() {
+        return 24 + state.upgrades.arsrack * 15;
+      }
+
+      function getIncubatorCapacity() {
+        return 12 + (state.upgrades.incubator || 0) * 2;
+      }
+
+      function getHumidityMultiplier() {
+        if (state.humidity >= 65 && state.humidity <= 88) return 1.5;
+        if (state.humidity >= 55) return 1.15;
+        return 0.85;
+      }
+
+      function getPassiveCashPerSec() {
+        const collectionWorth = state.snakes.reduce((sum, s) => sum + calculateSnakeValue(s), 0);
+        let baseIncome = 2 + state.upgrades.thermostat * 4.5 + collectionWorth * 0.0045;
+        if (DEX_PERKS_CATALOG[4].check()) baseIncome *= 1.20;
+        return baseIncome * getHumidityMultiplier();
+      }
+
+      function getPassiveGramsPerSec() {
+        return state.upgrades.ratcolony * 3.5;
+      }
+
+      function getUpgradeCost(upg) {
+        const lvl = state.upgrades[upg.id] || 0;
+        return Math.round(upg.baseCost * Math.pow(upg.costMult, lvl));
+      }
+
+      /* ------------------------------------------------------------------------
+         6. PUNNETT MONTE CARLO PREVIEW (100x FAST ITERATIONS)
+         ------------------------------------------------------------------------ */
+      function computePunnettOdds(sire, dam) {
+        const runs = 100;
+        const tally = {};
+        for (let i = 0; i < runs; i++) {
+          const child = breedOffspring(sire, dam, true);
+          const pheno = analyzePhenotype(child);
+          const key = pheno.shortName;
+          if (!tally[key]) {
+            tally[key] = { count: 0, val: calculateSnakeValue(child) };
+          }
+          tally[key].count++;
+        }
+        return Object.entries(tally)
+          .map(([name, info]) => ({
+            name,
+            pct: Math.round((info.count / runs) * 100),
+            val: info.val
+          }))
+          .sort((a, b) => b.pct - a.pct)
+          .slice(0, 7);
+      }
+
+      /* ------------------------------------------------------------------------
+         7. LIVE 20s EXPO AUCTIONS, WONDER TRADE & SYNDICATE PARTNERS
+         ------------------------------------------------------------------------ */
+      function generateRandomExpoSnake(allowDinker = true) {
+        if (allowDinker && Math.random() < 0.07) {
+          return createRandomDinker(null, randInt(140, 620));
+        }
+
+        const g = createDefaultGenes();
+        const incDomKeys = getIncDomKeys();
+        const recKeys = getRecessiveKeys();
+        const roll = Math.random();
+
+        if (roll < 0.16) {
+          // Rare BEL / BlkEL or Visual Recessive
+          if (Math.random() < 0.45) {
+            g.bel = [pick(BASE_LOCI_META.bel.alleles), pick(BASE_LOCI_META.bel.alleles)];
+          } else {
+            g[pick(recKeys)] = 2;
+          }
+          g[pick(incDomKeys)] = 1;
+        } else if (roll < 0.56) {
+          // 2-3 Gene Combo + 100% Het
+          g[pick(incDomKeys)] = 1;
+          g[pick(incDomKeys)] = 1;
+          if (Math.random() < 0.5) g.bel = [pick(BASE_LOCI_META.bel.alleles), 'wt'];
+          g[pick(recKeys)] = 1;
+        } else {
+          // Single gene + 66% Poss Het
+          g[pick(incDomKeys)] = 1;
+          const poss = {};
+          poss[pick(recKeys)] = 66;
+          return createSnake({
+            sex: Math.random() < 0.5 ? 'M' : 'F',
+            weight: randInt(120, 950),
+            genes: g,
+            possHets: poss,
+            generation: 0
+          });
+        }
+
+        return createSnake({
+          sex: Math.random() < 0.5 ? 'M' : 'F',
+          weight: randInt(140, 1100),
+          genes: g,
+          generation: 0
+        });
+      }
+
+      function generateSyndicateOffers() {
+        const offers = [];
+        const incDomKeys = getIncDomKeys();
+        const recKeys = getRecessiveKeys();
+
+        for (let i = 0; i < 3; i++) {
+          const partner = SYNDICATE_BREEDERS[(i + randInt(0, SYNDICATE_BREEDERS.length - 1)) % SYNDICATE_BREEDERS.length];
+          const g = createDefaultGenes();
+          if (i === 0) {
+            g[pick(recKeys)] = 2;
+            g[pick(incDomKeys)] = 1;
+          } else if (i === 1) {
+            g.bel = [pick(BASE_LOCI_META.bel.alleles), 'wt'];
+            g[pick(recKeys)] = 1;
+            g[pick(recKeys)] = 1;
+          } else {
+            g.blk = [pick(BASE_LOCI_META.blk.alleles), 'wt'];
+            g[pick(incDomKeys)] = 1;
+            g[pick(recKeys)] = 2;
+          }
+          const femaleSnake = createSnake({
+            sex: 'F',
+            weight: randInt(1680, 2250),
+            genes: g,
+            generation: randInt(1, 2)
+          });
+          // Remove from global snake ID progression cleanly by decrementing nextSnakeId
+          state.nextSnakeId--;
+          femaleSnake.id = 900 + i;
+          offers.push({
+            id: i + 1,
+            handle: partner.handle,
+            specialty: partner.specialty,
+            femaleSnake
+          });
+        }
+        state.syndicateOffers = offers;
+      }
+
+      function spawnExpoAuctionLot() {
+        const snake = generateRandomExpoSnake(true);
+        const estVal = calculateSnakeValue(snake);
+        const startBid = Math.max(40, Math.round(estVal * 0.45));
+        state.expoAuction = {
+          snake,
+          timeLeft: 20.0,
+          currentBid: startBid,
+          leader: '@OpeningFloor',
+          isPlayerLeading: false,
+          nextBotBidIn: randInt(2, 4),
+          feed: [{ text: `LOT OPENED AT ${fmtMoney(startBid)} (EST: ${fmtMoney(estVal)})`, cls: '' }]
+        };
+      }
+
+      function tickAuctions(dt) {
+        // A. Player Consignment Auction
+        if (state.playerAuction) {
+          const pa = state.playerAuction;
+          pa.timeLeft = Math.max(0, pa.timeLeft - dt);
+          pa.nextBotBidIn -= dt;
+
+          if (pa.nextBotBidIn <= 0 && pa.timeLeft > 0.3) {
+            const snipeBoost = pa.timeLeft <= 5.0 ? 1.22 : 1.12;
+            const inc = Math.max(15, Math.round(pa.currentBid * (snipeBoost - 1)));
+            pa.currentBid += inc;
+            pa.leader = pick(RIVAL_HANDLES);
+            pa.feed.unshift({ text: `${pa.leader} BID ${fmtMoney(pa.currentBid)}`, cls: 'rival' });
+            if (pa.feed.length > 20) pa.feed.pop();
+            pa.nextBotBidIn = pa.timeLeft <= 5.0 ? (0.9 + Math.random() * 1.1) : (1.8 + Math.random() * 2.0);
+          }
+
+          if (pa.timeLeft <= 0) {
+            state.cash += pa.currentBid;
+            showToast(`SOLD #${pa.snake.id} AT AUCTION FOR ${fmtMoney(pa.currentBid)} TO ${pa.leader}!`, 'rare');
+            state.playerAuction = null;
+            renderAll();
+          }
+        }
+
+        // B. Expo Import Auction
+        if (!state.expoAuction) {
+          spawnExpoAuctionLot();
+        }
+        const ea = state.expoAuction;
+        ea.timeLeft = Math.max(0, ea.timeLeft - dt);
+        ea.nextBotBidIn -= dt;
+
+        const maxBotWilling = Math.round(calculateSnakeValue(ea.snake) * 1.18);
+        if (ea.nextBotBidIn <= 0 && ea.timeLeft > 0.4 && ea.currentBid < maxBotWilling) {
+          const inc = Math.max(15, Math.round(ea.currentBid * 0.11));
+          ea.currentBid += inc;
+          ea.leader = pick(RIVAL_HANDLES);
+          ea.isPlayerLeading = false;
+          ea.feed.unshift({ text: `${ea.leader} RAISED TO ${fmtMoney(ea.currentBid)}`, cls: 'rival' });
+          if (ea.feed.length > 20) ea.feed.pop();
+          ea.nextBotBidIn = ea.timeLeft <= 5.0 ? (1.1 + Math.random() * 1.4) : (2.4 + Math.random() * 2.6);
+        }
+
+        if (ea.timeLeft <= 0) {
+          if (ea.isPlayerLeading) {
+            if (state.snakes.length < getRackCapacity()) {
+              state.snakes.push(ea.snake);
+              registerMorphInDex(ea.snake, 'ACQUIRED');
+              showToast(`WON EXPO AUCTION: ${analyzePhenotype(ea.snake).shortName} FOR ${fmtMoney(ea.currentBid)}!`, 'rare');
+            } else {
+              state.cash += ea.currentBid;
+              showToast(`RACK FULL! AUCTION BID ${fmtMoney(ea.currentBid)} REFUNDED.`, 'warn');
+            }
+          }
+          spawnExpoAuctionLot();
+          renderAll();
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         8. HATCHING, VISUAL HATCH REVEAL & DINKER PROVE-OUT RESOLUTION
+         ------------------------------------------------------------------------ */
+      function processHatchedSnakes(hatchedList, clutchTitle = 'CLUTCH HATCHED', skipModal = false) {
+        let newWorldFirstEntry = null;
+        let provedDinkerProj = null;
+
+        hatchedList.forEach(baby => {
+          const newDex = registerMorphInDex(baby, 'HATCHED');
+          if (newDex && newDex.isWorldFirst && !newWorldFirstEntry) {
+            newWorldFirstEntry = newDex;
+          }
+
+          // Check if baby proved out an active Dinker project
+          if (baby.dinker && baby.dinker.visual) {
+            const proj = state.dinkerProjects[baby.dinker.id];
+            if (proj && !proj.proved) {
+              // F1 visual proves Co-Dominant; F2 visual (generation >= 2) proves Recessive
+              if (proj.mode === 'inc' && baby.generation >= 1) {
+                proj.proved = true;
+                provedDinkerProj = proj;
+              } else if (proj.mode === 'rec' && baby.generation >= 2) {
+                proj.proved = true;
+                provedDinkerProj = proj;
+              }
+            }
+          }
+        });
+
+        const openNextDiscovery = () => {
+          if (provedDinkerProj) {
+            openDinkerProveOutModal(provedDinkerProj);
+          } else if (newWorldFirstEntry) {
+            openWorldFirstNamingModal(newWorldFirstEntry);
+          }
+        };
+
+        if (!skipModal && hatchedList.length > 0) {
+          openHatchRevealModal(hatchedList, clutchTitle, openNextDiscovery);
+        } else {
+          openNextDiscovery();
+        }
+      }
+
+      function finalizeDinkerProveOut(proj, customGeneName) {
+        const cleanName = (customGeneName || `Dinker #${proj.id}`).trim().slice(0, 26);
+        const geneKey = `dinker_${proj.id}`;
+        proj.provedName = cleanName;
+        proj.provedGeneKey = geneKey;
+
+        state.provedDinkerGenes.push({
+          key: geneKey,
+          name: cleanName,
+          mode: proj.mode,
+          quirk: proj.quirk
+        });
+        godSelection[geneKey] = 0;
+
+        // Convert all snakes carrying this Dinker project into permanent gene holders
+        state.snakes.forEach(s => {
+          s.genes = normalizeGenes(s.genes);
+          if (s.dinker && s.dinker.id === proj.id) {
+            if (proj.mode === 'inc') {
+              s.genes[geneKey] = s.dinker.copies || 1;
+            } else {
+              s.genes[geneKey] = s.dinker.visual ? 2 : 1;
+            }
+            s.dinker = null;
+          }
+        });
+
+        showToast(`NEW GENE PROVED OUT: "${cleanName.toUpperCase()}" (${proj.mode === 'inc' ? 'CO-DOMINANT' : 'RECESSIVE'}) ADDED TO GENETICS ENGINE!`, 'rare');
+        renderAll();
+      }
+
+      /* ------------------------------------------------------------------------
+         9. UI RENDERING FUNCTIONS
+         ------------------------------------------------------------------------ */
+      function renderHUD() {
+        document.getElementById('hud-cash').textContent = fmtMoney(state.cash);
+        document.getElementById('hud-rate').textContent = `${fmtMoney(getPassiveCashPerSec())}/s | ${getPassiveGramsPerSec().toFixed(1)}g/s`;
+        const mult = getHumidityMultiplier();
+        document.getElementById('hud-humid').textContent = `${Math.round(state.humidity)}% (${mult.toFixed(2)}x)`;
+        document.getElementById('hud-cap').textContent = `${state.snakes.length} / ${getRackCapacity()}`;
+        document.getElementById('nav-sub-lab').textContent = `${state.snakes.length}/${getRackCapacity()}`;
+        document.getElementById('nav-sub-breed').textContent = `${state.clutches.length}/${getIncubatorCapacity()}`;
+        const wfCount = Object.values(state.morphDex).filter(e => e.isWorldFirst).length;
+        document.getElementById('nav-sub-dex').textContent = `${wfCount} WF`;
+        if (state.expoAuction) {
+          document.getElementById('nav-sub-auc').textContent = `${state.expoAuction.timeLeft.toFixed(0)}s`;
+        }
+      }
+
+      function renderCareAndUpgrades() {
+        document.getElementById('streak-badge').textContent = `STREAK: ${state.mistStreak}x`;
+        document.getElementById('humid-detail').textContent = `${Math.round(state.humidity)}% // OPTIMAL: 65-88%`;
+        document.getElementById('humid-bar').style.width = `${Math.min(100, Math.max(0, state.humidity))}%`;
+
+        const container = document.getElementById('upgrades-container');
+        container.innerHTML = '';
+
+        UPGRADES_CATALOG.forEach(upg => {
+          const lvl = state.upgrades[upg.id] || 0;
+          const maxed = lvl >= upg.maxLvl;
+          const cost = getUpgradeCost(upg);
+          const card = document.createElement('div');
+          card.className = 'upgrade-card';
+          card.innerHTML = `
+            <div>
+              <div class="upg-top">
+                <span class="upg-name">${upg.name}</span>
+                <span class="upg-lvl">LVL ${lvl}/${upg.maxLvl}</span>
+              </div>
+              <div class="upg-desc">${upg.desc}</div>
+            </div>
+            <button class="btn btn-sm ${maxed ? '' : 'btn-cyan'} btn-block" ${maxed || state.cash < cost ? 'disabled' : ''}>
+              ${maxed ? '[MAXED OUT]' : `[UPGRADE // ${fmtMoney(cost)}]`}
+            </button>
+          `;
+          const btn = card.querySelector('button');
+          btn.addEventListener('click', () => {
+            if (lvl >= upg.maxLvl || state.cash < cost) return;
+            state.cash -= cost;
+            state.upgrades[upg.id] = lvl + 1;
+            showToast(`UPGRADED ${upg.name.toUpperCase()} TO LVL ${lvl + 1}`, 'info');
+            renderAll();
+          });
+          container.appendChild(card);
+        });
+      }
+
+      function buildTagsHtml(snake) {
+        const pheno = analyzePhenotype(snake);
+        let html = `<span class="tag ${snake.sex === 'M' ? 'tag-m' : 'tag-f'}">[${snake.sex}] ${Math.round(snake.weight)}g</span>`;
+        html += `<span class="tag tag-gen">${getGenTag(snake.generation)}</span>`;
+        if (pheno.customMorphName) {
+          html += `<span class="tag tag-wf">WF: ${pheno.customMorphName}</span>`;
+        }
+        if (pheno.dinkerTag) {
+          html += `<span class="tag tag-dinker">${pheno.dinkerTag}</span>`;
+        }
+        pheno.visualParts.forEach(v => {
+          const isSup = v.includes('Super') || v.includes('BEL') || v.includes('BlkEL') || v.includes('Ivory') || v.includes('Purple Passion') || v.includes('Crystal') || v.includes('White Diamond') || v.includes('8-Ball');
+          html += `<span class="tag ${isSup ? 'tag-sup' : 'tag-vis'}">${v}</span>`;
+        });
+        pheno.hetParts.forEach(h => {
+          html += `<span class="tag tag-het">${h}</span>`;
+        });
+        pheno.possParts.forEach(p => {
+          html += `<span class="tag tag-poss">${p}</span>`;
+        });
+        return html;
+      }
+
+      function getSignatureCounts() {
+        const counts = {};
+        state.snakes.forEach(s => {
+          const sig = analyzePhenotype(s).signature;
+          counts[sig] = (counts[sig] || 0) + 1;
+        });
+        return counts;
+      }
+
+      function renderRack() {
+        const sigCounts = getSignatureCounts();
+        const dupTotalSnakes = state.snakes.filter(s => (sigCounts[analyzePhenotype(s).signature] || 0) > 1).length;
+        document.getElementById('rack-count-label').textContent = `${state.snakes.length} / ${getRackCapacity()} TUBS (${dupTotalSnakes} IN MULTIPLES)`;
+
+        let list = [...state.snakes];
+        if (state.rackFilter === 'M') list = list.filter(s => s.sex === 'M');
+        else if (state.rackFilter === 'F') list = list.filter(s => s.sex === 'F');
+        else if (state.rackFilter === 'BREEDERS') {
+          list = list.filter(s => (s.sex === 'M' && s.weight >= 800) || (s.sex === 'F' && s.weight >= 1500));
+        } else if (state.rackFilter === 'MULTIPLES') {
+          list = list.filter(s => (sigCounts[analyzePhenotype(s).signature] || 0) > 1);
+        } else if (state.rackFilter === 'HETS') {
+          list = list.filter(s => {
+            const p = analyzePhenotype(s);
+            return p.hetParts.length > 0 || p.possParts.length > 0;
+          });
+        } else if (state.rackFilter === 'DINKERS') {
+          list = list.filter(s => s.dinker && state.dinkerProjects[s.dinker.id] && !state.dinkerProjects[s.dinker.id].proved);
+        }
+
+        if (state.rackSort === 'VALUE') {
+          list.sort((a, b) => calculateSnakeValue(b) - calculateSnakeValue(a));
+        } else if (state.rackSort === 'WEIGHT') {
+          list.sort((a, b) => b.weight - a.weight);
+        } else if (state.rackSort === 'MORPH') {
+          list.sort((a, b) => analyzePhenotype(a).shortName.localeCompare(analyzePhenotype(b).shortName));
+        } else {
+          list.sort((a, b) => b.id - a.id);
+        }
+
+        const grid = document.getElementById('rack-grid');
+        grid.innerHTML = '';
+
+        if (list.length === 0) {
+          grid.innerHTML = `<div class="panel-box" style="grid-column:1/-1;text-align:center;color:var(--silver-mid);">NO SPECIMENS MATCHING CURRENT FILTER.</div>`;
+          return;
+        }
+
+        list.forEach(snake => {
+          const pheno = analyzePhenotype(snake);
+          const val = calculateSnakeValue(snake);
+          const sameMorphCount = sigCounts[pheno.signature] || 1;
+          const canBreed = (snake.sex === 'M' && snake.weight >= 800) || (snake.sex === 'F' && snake.weight >= 1500);
+          const hasPossHets = snake.possHets && Object.keys(snake.possHets).length > 0;
+          const isUnprovedDinker = snake.dinker && state.dinkerProjects[snake.dinker.id] && !state.dinkerProjects[snake.dinker.id].proved;
+
+          const card = document.createElement('div');
+          card.className = 'snake-card' + (isUnprovedDinker ? ' dinker-card' : (pheno.isBEL || pheno.isBlkEL ? ' bel-card' : (pheno.geneCount >= 2 ? ' rare-card' : '')));
+
+          card.innerHTML = `
+            <div class="snake-card-top">
+              <div class="snake-canvas-wrap"><canvas width="96" height="96"></canvas></div>
+              <div class="snake-meta">
+                <div class="snake-name">
+                  #${snake.id} // ${pheno.shortName}
+                  ${sameMorphCount > 1 ? `<span class="dup-badge">x${sameMorphCount} IN RACK</span>` : ''}
+                </div>
+                ${pheno.customMorphName ? `<div class="snake-custom-title">DESIGNER LINE: "${pheno.customMorphName}"</div>` : ''}
+                <div class="snake-stats-line">
+                  ${getGenTag(snake.generation)} | ${canBreed ? '<span style="color:var(--emerald);">BREEDING READY</span>' : `GROWING (${snake.sex === 'M' ? '800g' : '1500g'} REQ)`}
+                </div>
+                <div class="snake-value-line">EST. VALUE: ${fmtMoney(val)}</div>
+                <div class="snake-tags">${buildTagsHtml(snake)}</div>
+              </div>
+            </div>
+            <div class="snake-actions">
+              <button class="btn btn-sm btn-cyan" data-act="dossier">[PEDIGREE]</button>
+              <button class="btn btn-sm ${hasPossHets && state.upgrades.shedtest > 0 ? 'btn-purple' : ''}" data-act="shed" ${hasPossHets && state.upgrades.shedtest > 0 ? '' : 'disabled'}>[SHED PCR]</button>
+              <button class="btn btn-sm btn-emerald" data-act="sell">[SELL ${fmtMoney(val)}]</button>
+            </div>
+          `;
+
+          renderSnakeCanvas(card.querySelector('canvas'), snake);
+
+          card.querySelector('[data-act="dossier"]').addEventListener('click', () => openDossierModal(snake));
+          card.querySelector('[data-act="shed"]').addEventListener('click', () => runShedTest(snake));
+          card.querySelector('[data-act="sell"]').addEventListener('click', () => {
+            if (state.snakes.length <= 2) {
+              showToast('KEEP AT LEAST 2 SPECIMENS IN YOUR BREEDING COLONY!', 'warn');
+              return;
+            }
+            state.snakes = state.snakes.filter(s => s.id !== snake.id);
+            state.cash += val;
+            showToast(`WHOLESALED #${snake.id} (${pheno.shortName}) FOR ${fmtMoney(val)}`, 'info');
+            renderAll();
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      function renderBreedingTab() {
+        const sireSel = document.getElementById('select-sire');
+        const damSel = document.getElementById('select-dam');
+        const prevSireId = Number(sireSel.value);
+        const prevDamId = Number(damSel.value);
+
+        const males = state.snakes
+          .filter(s => s.sex === 'M' && s.weight >= 800)
+          .sort((a, b) => calculateSnakeValue(b) - calculateSnakeValue(a));
+        const females = state.snakes
+          .filter(s => s.sex === 'F' && s.weight >= 1500)
+          .sort((a, b) => calculateSnakeValue(b) - calculateSnakeValue(a));
+
+        sireSel.innerHTML = males.length
+          ? males.map(m => `<option value="${m.id}">#${m.id} [${getGenTag(m.generation)}] // ${analyzePhenotype(m).shortName} (${Math.round(m.weight)}g) // ${fmtMoney(calculateSnakeValue(m))}</option>`).join('')
+          : `<option value="">NO ADULT MALES (&ge;800g)</option>`;
+
+        damSel.innerHTML = females.length
+          ? females.map(f => `<option value="${f.id}">#${f.id} [${getGenTag(f.generation)}] // ${analyzePhenotype(f).shortName} (${Math.round(f.weight)}g) // ${fmtMoney(calculateSnakeValue(f))}</option>`).join('')
+          : `<option value="">NO ADULT FEMALES (&ge;1500g)</option>`;
+
+        if (males.some(m => m.id === prevSireId)) sireSel.value = String(prevSireId);
+        if (females.some(f => f.id === prevDamId)) damSel.value = String(prevDamId);
+
+        const activeSire = males.find(m => m.id === Number(sireSel.value)) || males[0] || null;
+        const activeDam = females.find(f => f.id === Number(damSel.value)) || females[0] || null;
+
+        if (activeSire) {
+          renderSnakeCanvas(document.getElementById('canvas-sire'), activeSire);
+          document.getElementById('sire-info').innerHTML = `
+            <strong style="color:var(--silver-bright);">#${activeSire.id} [${getGenTag(activeSire.generation)}] ${analyzePhenotype(activeSire).shortName}</strong><br>
+            WT: ${Math.round(activeSire.weight)}g | VAL: ${fmtMoney(calculateSnakeValue(activeSire))}
+          `;
+        } else {
+          document.getElementById('sire-info').textContent = 'GROW A MALE TO 800g+';
+        }
+
+        if (activeDam) {
+          renderSnakeCanvas(document.getElementById('canvas-dam'), activeDam);
+          document.getElementById('dam-info').innerHTML = `
+            <strong style="color:var(--silver-bright);">#${activeDam.id} [${getGenTag(activeDam.generation)}] ${analyzePhenotype(activeDam).shortName}</strong><br>
+            WT: ${Math.round(activeDam.weight)}g | VAL: ${fmtMoney(calculateSnakeValue(activeDam))}
+          `;
+        } else {
+          document.getElementById('dam-info').textContent = 'GROW A FEMALE TO 1500g+';
+        }
+
+        // Auto-breed & auto-sell toggle states
+        const autoBtn = document.getElementById('btn-toggle-autobreed');
+        const autoSellBtn = document.getElementById('btn-toggle-autosell');
+        if (autoBtn) {
+          if (state.upgrades.autobreeder >= 1) {
+            autoBtn.disabled = false;
+            autoBtn.textContent = state.autoBreedEnabled ? '[AUTO-BREED: ON]' : '[AUTO-BREED: OFF]';
+            autoBtn.className = state.autoBreedEnabled ? 'btn btn-sm btn-emerald' : 'btn btn-sm btn-cyan';
+          } else {
+            autoBtn.disabled = true;
+            autoBtn.textContent = '[AUTO-BREED: LOCKED]';
+            autoBtn.className = 'btn btn-sm';
+          }
+        }
+        if (autoSellBtn) {
+          if (state.upgrades.autobreeder >= 1) {
+            autoSellBtn.disabled = false;
+            autoSellBtn.textContent = state.autoSellEnabled ? '[AUTO-SELL <$250: ON]' : '[AUTO-SELL <$250: OFF]';
+            autoSellBtn.className = state.autoSellEnabled ? 'btn btn-sm btn-emerald' : 'btn btn-sm btn-amber';
+          } else {
+            autoSellBtn.disabled = true;
+            autoSellBtn.textContent = '[AUTO-SELL: LOCKED]';
+            autoSellBtn.className = 'btn btn-sm';
+          }
+        }
+
+        // Punnett simulation table
+        const punnettDiv = document.getElementById('punnett-preview');
+        if (activeSire && activeDam) {
+          const odds = computePunnettOdds(activeSire, activeDam);
+          punnettDiv.innerHTML = `
+            <table class="punnett-table">
+              <thead><tr><th>PROJECTED OUTCOME</th><th>ODDS</th><th>EST. VALUE</th></tr></thead>
+              <tbody>
+                ${odds.map(o => `<tr><td>${o.name}</td><td style="color:var(--cyan-bright);">${o.pct}%</td><td style="color:var(--emerald);">${fmtMoney(o.val)}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          `;
+        } else {
+          punnettDiv.textContent = 'Select an adult Male (>=800g) and adult Female (>=1500g) to calculate exact allelic Punnett probabilities.';
+        }
+
+        // Active incubation clutches
+        const maxClutches = getIncubatorCapacity();
+        document.getElementById('clutch-count-label').textContent = `${state.clutches.length} / ${maxClutches} ACTIVE CLUTCHES`;
+        const clutchesContainer = document.getElementById('clutches-container');
+        clutchesContainer.innerHTML = '';
+
+        if (state.clutches.length === 0) {
+          clutchesContainer.innerHTML = `<div class="panel-box" style="text-align:center;color:var(--silver-mid);">INCUBATOR EMPTY. PAIR ADULTS ABOVE OR USE SYNDICATE STUD LOANS BELOW.</div>`;
+        } else {
+          state.clutches.forEach((clutch, idx) => {
+            const allReady = clutch.eggs.every(e => e.progress >= 100);
+            const avgProg = Math.round(clutch.eggs.reduce((a, b) => a + b.progress, 0) / clutch.eggs.length);
+            const isSyndicate = Boolean(clutch.isSyndicate);
+
+            const card = document.createElement('div');
+            card.className = 'clutch-card' + (isSyndicate ? ' syndicate-clutch' : '');
+            card.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <div>
+                  <strong style="color:${isSyndicate ? 'var(--cyan-bright)' : 'var(--emerald)'};">${isSyndicate ? '[SYNDICATE SPLIT] ' : ''}CLUTCH #${clutch.id}</strong> // ${clutch.pairLabel}
+                  <div style="font-size:11px;color:var(--silver-mid);">INCUBATION: ${avgProg}% (TAP EGGS AT &ge;85% TO SLIT WINDOW)</div>
+                </div>
+                <button class="btn btn-sm ${allReady ? (isSyndicate ? 'btn-cyan' : 'btn-emerald') : ''}" ${allReady ? '' : 'disabled'}>
+                  ${allReady ? (isSyndicate ? `[OPEN 50/50 CLUTCH DRAFT]` : `[CLAIM ${clutch.eggs.length} HATCHLINGS]`) : `[INCUBATING ${avgProg}%]`}
+                </button>
+              </div>
+              <div class="eggs-row"></div>
+            `;
+
+            const eggsRow = card.querySelector('.eggs-row');
+            clutch.eggs.forEach(egg => {
+              const slot = document.createElement('div');
+              slot.className = 'egg-slot' + (egg.progress >= 100 ? ' ready' : '') + (egg.slit ? ' slit' : '');
+              const labelTxt = egg.slit
+                ? analyzePhenotype(egg.snake).shortName
+                : (egg.progress >= 85 ? '[TAP TO SLIT]' : `${Math.round(egg.progress)}%`);
+              slot.innerHTML = `
+                <canvas width="64" height="64"></canvas>
+                <div class="egg-label">${labelTxt}</div>
+              `;
+              renderEggCanvas(slot.querySelector('canvas'), egg);
+
+              slot.addEventListener('click', () => {
+                if (egg.progress < 85) {
+                  showToast('WAIT UNTIL DAY 52 (85% INCUBATION) BEFORE SLITTING EGG!', 'warn');
+                  return;
+                }
+                if (!egg.slit) {
+                  egg.slit = true;
+                  showToast(`EGG WINDOW SLIT: REVEALED ${analyzePhenotype(egg.snake).shortName.toUpperCase()}!`, 'rare');
+                  renderBreedingTab();
+                }
+              });
+              eggsRow.appendChild(slot);
+            });
+
+            card.querySelector('button').addEventListener('click', () => {
+              if (!allReady) return;
+              if (isSyndicate) {
+                openSyndicateDraftModal(idx);
+                return;
+              }
+              const freeTubs = getRackCapacity() - state.snakes.length;
+              if (freeTubs < clutch.eggs.length) {
+                showToast(`NEED ${clutch.eggs.length} FREE TUBS IN RACK (ONLY ${freeTubs} AVAILABLE)!`, 'warn');
+                return;
+              }
+              state.clutches.splice(idx, 1);
+              const hatched = clutch.eggs.map(e => e.snake);
+              hatched.forEach(s => state.snakes.push(s));
+              showToast(`CLUTCH #${clutch.id} HATCHED! ADDED ${hatched.length} JUVENILES TO RACK.`, 'rare');
+              processHatchedSnakes(hatched, `CLUTCH #${clutch.id} HATCH REPORT`, false);
+              renderAll();
+            });
+
+            clutchesContainer.appendChild(card);
+          });
+        }
+
+        // Render Syndicate Stud Loans Board
+        renderSyndicateBoard();
+      }
+
+      function renderSyndicateBoard() {
+        const studSel = document.getElementById('select-syndicate-stud');
+        const grid = document.getElementById('syndicate-partners-grid');
+        if (!studSel || !grid) return;
+
+        const prevStud = Number(studSel.value);
+        const eligibleStuds = state.snakes.filter(s => {
+          if (s.sex !== 'M' || s.weight < 800) return false;
+          const p = analyzePhenotype(s);
+          return p.geneCount >= 2 || Boolean(p.customMorphName);
+        }).sort((a, b) => calculateSnakeValue(b) - calculateSnakeValue(a));
+
+        studSel.innerHTML = eligibleStuds.length
+          ? eligibleStuds.map(m => `<option value="${m.id}">#${m.id} [${getGenTag(m.generation)}] // ${analyzePhenotype(m).shortName} // ${fmtMoney(calculateSnakeValue(m))}</option>`).join('')
+          : `<option value="">NO ELIGIBLE STUD MALES (NEED 2-GENE+ OR WORLD-FIRST MALE &ge;800g)</option>`;
+
+        if (eligibleStuds.some(m => m.id === prevStud)) studSel.value = String(prevStud);
+        const chosenStud = eligibleStuds.find(m => m.id === Number(studSel.value)) || eligibleStuds[0] || null;
+
+        if (!state.syndicateOffers || state.syndicateOffers.length === 0) {
+          generateSyndicateOffers();
+        }
+
+        grid.innerHTML = '';
+        state.syndicateOffers.forEach((offer, idx) => {
+          const f = offer.femaleSnake;
+          const fPheno = analyzePhenotype(f);
+          const fVal = calculateSnakeValue(f);
+          const card = document.createElement('div');
+          card.className = 'syndicate-card';
+          card.innerHTML = `
+            <div>
+              <div style="font-weight:bold;color:var(--cyan-bright);font-size:12px;">${offer.handle}</div>
+              <div style="font-size:10px;color:var(--silver-mid);margin-bottom:6px;">${offer.specialty}</div>
+              <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
+                <div class="snake-canvas-wrap" style="width:64px;height:64px;"><canvas width="64" height="64" style="width:64px;height:64px;"></canvas></div>
+                <div style="font-size:11px;">
+                  <strong style="color:var(--silver-bright);">${fPheno.shortName}</strong><br>
+                  <span style="color:var(--amber-bright);">[F] ${Math.round(f.weight)}g | VAL: ${fmtMoney(fVal)}</span>
+                </div>
+              </div>
+              <div style="margin-bottom:6px;">${buildTagsHtml(f)}</div>
+            </div>
+            <button class="btn btn-sm btn-cyan btn-block" ${!chosenStud || state.clutches.length >= getIncubatorCapacity() ? 'disabled' : ''}>
+              [LOAN STUD // 50/50 CLUTCH SPLIT]
+            </button>
+          `;
+          renderSnakeCanvas(card.querySelector('canvas'), f);
+
+          card.querySelector('button').addEventListener('click', () => {
+            if (!chosenStud) {
+              showToast('SELECT AN ELIGIBLE 2-GENE+ OR WORLD-FIRST MALE (>=800g)!', 'warn');
+              return;
+            }
+            if (state.clutches.length >= getIncubatorCapacity()) {
+              showToast('INCUBATOR FULL! CLAIM READY CLUTCHES FIRST.', 'warn');
+              return;
+            }
+            const clutchSize = 6; // Even 6-egg clutch for clean 3-pick 50/50 split
+            const eggs = [];
+            for (let k = 0; k < clutchSize; k++) {
+              eggs.push({ snake: breedOffspring(chosenStud, f, false), progress: 0, slit: false });
+            }
+            state.clutches.push({
+              id: state.nextClutchId++,
+              pairLabel: `${analyzePhenotype(chosenStud).shortName} x ${offer.handle}'s ${fPheno.shortName}`,
+              eggs,
+              isSyndicate: true,
+              partnerHandle: offer.handle
+            });
+            state.syndicateOffers.splice(idx, 1);
+            if (state.syndicateOffers.length === 0) generateSyndicateOffers();
+            showToast(`SYNDICATE PAIRING LOCKED WITH ${offer.handle}! 6 EGGS INCUBATING (YOU PICK 3).`, 'rare');
+            renderAll();
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      function renderDexTab() {
+        const entries = Object.values(state.morphDex);
+        const wfCount = entries.filter(e => e.isWorldFirst).length;
+        const provedCount = (state.provedDinkerGenes || []).length;
+
+        document.getElementById('dex-completion-label').textContent = `${entries.length} DISCOVERED`;
+        document.getElementById('dex-stat-total').textContent = entries.length;
+        document.getElementById('dex-stat-wf').textContent = wfCount;
+        document.getElementById('dex-stat-dinkers').textContent = provedCount;
+
+        // 1. Tiered Collection Perks
+        const perksList = document.getElementById('dex-perks-list');
+        perksList.innerHTML = DEX_PERKS_CATALOG.map(p => {
+          const unlocked = p.check();
+          return `
+            <div class="perk-row ${unlocked ? 'unlocked' : ''}">
+              <div>
+                <strong style="color:${unlocked ? 'var(--emerald)' : 'var(--silver-bright)'};">${p.title}</strong><br>
+                <span style="color:var(--silver-mid);">${p.desc}</span>
+              </div>
+              <span class="tag ${unlocked ? 'tag-vis' : 'tag-wt'}">${unlocked ? '[ACTIVE]' : '[LOCKED]'}</span>
+            </div>
+          `;
+        }).join('');
+
+        // 2. Active & Proved Dinker Projects
+        const dinkerList = document.getElementById('dinker-projects-list');
+        const projects = Object.values(state.dinkerProjects);
+        if (projects.length === 0) {
+          dinkerList.innerHTML = `<div style="font-size:11px;color:var(--silver-mid);">No unproven Dinker lines in lab yet. Trade via Wonder Trade (~1 in 15 chance) or watch the Expo Auction floor for aberrant wild imports.</div>`;
+        } else {
+          dinkerList.innerHTML = projects.map(proj => {
+            const carriers = state.snakes.filter(s => s.dinker && s.dinker.id === proj.id).length;
+            return `
+              <div class="perk-row ${proj.proved ? 'unlocked' : ''}">
+                <div>
+                  <strong style="color:${proj.proved ? 'var(--emerald)' : 'var(--amber-bright)'};">
+                    ${proj.proved ? `[PROVED GENE: ${proj.provedName.toUpperCase()}]` : `[UNPROVEN DINKER #${proj.id} // ${proj.quirkLabel.toUpperCase()}]`}
+                  </strong><br>
+                  <span style="color:var(--silver-mid);">${proj.quirkDesc} | ${proj.proved ? `Inheritance: ${proj.mode === 'inc' ? 'Co-Dominant' : 'Recessive'}` : `Active Carriers in Rack: ${carriers}`}</span>
+                </div>
+                <span class="tag ${proj.proved ? 'tag-vis' : 'tag-dinker'}">${proj.proved ? '[IN LIBRARY]' : '[TESTING]'}</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // 3. Filterable MorphDex Grid
+        const grid = document.getElementById('dex-entries-grid');
+        let filtered = [...entries];
+
+        if (state.dexFilter === '1G') filtered = filtered.filter(e => e.geneCount === 1);
+        else if (state.dexFilter === '2G') filtered = filtered.filter(e => e.geneCount === 2);
+        else if (state.dexFilter === '3G') filtered = filtered.filter(e => e.geneCount === 3);
+        else if (state.dexFilter === '4G') filtered = filtered.filter(e => e.geneCount >= 4);
+        else if (state.dexFilter === 'MREC') filtered = filtered.filter(e => e.isMultiRec);
+
+        const q = (state.dexSearch || '').trim().toLowerCase();
+        if (q) {
+          filtered = filtered.filter(e =>
+            e.displayName.toLowerCase().includes(q) ||
+            (e.customName && e.customName.toLowerCase().includes(q))
+          );
+        }
+
+        filtered.sort((a, b) => b.geneCount - a.geneCount);
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--silver-mid);padding:12px;">NO MORPHDEX ENTRIES MATCHING FILTER. HATCH NEW COMBOS TO LOG DISCOVERIES.</div>`;
+          return;
+        }
+
+        grid.innerHTML = '';
+        filtered.forEach(entry => {
+          const card = document.createElement('div');
+          card.className = 'dex-card' + (entry.isWorldFirst ? ' world-first' : '');
+          card.innerHTML = `
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:bold;color:var(--silver-bright);font-size:12px;">${entry.displayName}</div>
+              ${entry.customName ? `<div style="color:var(--purple-bright);font-weight:bold;font-size:11px;">WORLD-FIRST NAME: "${entry.customName}" (+25% VAL)</div>` : ''}
+              <div style="font-size:10px;color:var(--silver-mid);margin:3px 0;">
+                LOCI COUNT: ${entry.geneCount} | HATCHED IN LAB: ${entry.hatchedCount}
+              </div>
+              <div>
+                ${entry.isWorldFirst ? `<span class="tag tag-wf">WORLD-FIRST</span>` : `<span class="tag tag-vis">CATALOGED</span>`}
+                ${entry.isBEL ? `<span class="tag tag-sup">BEL COMPLEX</span>` : ''}
+                ${entry.isBlkEL ? `<span class="tag tag-sup">BlkEL COMPLEX</span>` : ''}
+                ${entry.isMultiRec ? `<span class="tag tag-het">MULTI-RECESSIVE</span>` : ''}
+              </div>
+            </div>
+            ${entry.isWorldFirst ? `<button class="btn btn-sm btn-purple">[NAME]</button>` : ''}
+          `;
+          if (entry.isWorldFirst) {
+            card.querySelector('button').addEventListener('click', () => openWorldFirstNamingModal(entry));
+          }
+          grid.appendChild(card);
+        });
+      }
+
+      function renderAuctionDropdowns() {
+        const sel = document.getElementById('select-consign-snake');
+        if (!sel) return;
+        const prev = Number(sel.value);
+        const sorted = [...state.snakes].sort((a, b) => calculateSnakeValue(b) - calculateSnakeValue(a));
+        sel.innerHTML = sorted.map(s => {
+          const val = calculateSnakeValue(s);
+          return `<option value="${s.id}">#${s.id} [${getGenTag(s.generation)}] // ${analyzePhenotype(s).shortName} [${s.sex}] // ${fmtMoney(val)}</option>`;
+        }).join('');
+        if (sorted.some(s => s.id === prev)) sel.value = String(prev);
+      }
+
+      function renderAuctionUI() {
+        const setupDiv = document.getElementById('player-auction-setup');
+        const liveDiv = document.getElementById('player-auction-live');
+        if (state.playerAuction) {
+          setupDiv.style.display = 'none';
+          liveDiv.style.display = 'block';
+          const pa = state.playerAuction;
+          const pCanvas = document.getElementById('canvas-p-auc');
+          if (pCanvas && pCanvas.dataset.renderedId !== String(pa.snake.id)) {
+            renderSnakeCanvas(pCanvas, pa.snake);
+            pCanvas.dataset.renderedId = String(pa.snake.id);
+          }
+          document.getElementById('p-auc-name').textContent = `#${pa.snake.id} ${analyzePhenotype(pa.snake).shortName}`;
+          document.getElementById('p-auc-timer').textContent = `${pa.timeLeft.toFixed(1)}s`;
+          document.getElementById('p-auc-bid').textContent = `HIGH BID: ${fmtMoney(pa.currentBid)}`;
+          document.getElementById('p-auc-leader').textContent = `LEADER: ${pa.leader}`;
+          document.getElementById('p-auc-feed').innerHTML = pa.feed.map(f => `<div class="bid-entry ${f.cls}">${f.text}</div>`).join('');
+        } else {
+          setupDiv.style.display = 'block';
+          liveDiv.style.display = 'none';
+        }
+
+        if (state.expoAuction) {
+          const ea = state.expoAuction;
+          const eCanvas = document.getElementById('canvas-e-auc');
+          if (eCanvas && eCanvas.dataset.renderedId !== String(ea.snake.id)) {
+            renderSnakeCanvas(eCanvas, ea.snake);
+            eCanvas.dataset.renderedId = String(ea.snake.id);
+          }
+          document.getElementById('e-auc-name').textContent = analyzePhenotype(ea.snake).shortName;
+          document.getElementById('e-auc-tags').innerHTML = buildTagsHtml(ea.snake);
+          document.getElementById('e-auc-timer').textContent = `${ea.timeLeft.toFixed(1)}s`;
+          document.getElementById('e-auc-bid').textContent = `CURRENT: ${fmtMoney(ea.currentBid)}`;
+          document.getElementById('e-auc-leader').textContent = `LEADER: ${ea.leader}`;
+          document.getElementById('e-auc-feed').innerHTML = ea.feed.map(f => `<div class="bid-entry ${f.cls}">${f.text}</div>`).join('');
+
+          const stepCost = Math.max(15, Math.round(ea.currentBid * 1.15));
+          const snipeCost = Math.max(20, Math.round(ea.currentBid * 1.10));
+          const inSnipeWindow = ea.timeLeft <= 5.0 && ea.timeLeft > 0;
+          const b1 = document.getElementById('btn-bid-step');
+          const b2 = document.getElementById('btn-bid-jump');
+          b1.textContent = `[BID ${fmtMoney(stepCost)}]`;
+          b2.textContent = inSnipeWindow ? `[SNIPE WIN ${fmtMoney(snipeCost)}]` : `[SNIPE <=5s (${fmtMoney(snipeCost)})]`;
+          b1.disabled = ea.isPlayerLeading || state.cash < stepCost;
+          b2.disabled = !inSnipeWindow || state.cash < snipeCost;
+        }
+      }
+
+      function renderWonderTradeTab() {
+        const sel = document.getElementById('select-wonder-snake');
+        if (!sel) return;
+        const prev = Number(sel.value);
+        const sorted = [...state.snakes].sort((a, b) => calculateSnakeValue(a) - calculateSnakeValue(b));
+        sel.innerHTML = sorted.map(s => {
+          const val = calculateSnakeValue(s);
+          return `<option value="${s.id}">#${s.id} [${getGenTag(s.generation)}] // ${analyzePhenotype(s).shortName} [${s.sex}] // ${fmtMoney(val)}</option>`;
+        }).join('');
+        if (sorted.some(s => s.id === prev)) sel.value = String(prev);
+
+        const chosen = state.snakes.find(s => s.id === Number(sel.value)) || sorted[0];
+        if (chosen) {
+          renderSnakeCanvas(document.getElementById('canvas-wt-out'), chosen);
+          document.getElementById('wt-out-info').innerHTML = `
+            <strong style="color:var(--silver-bright);">#${chosen.id} [${getGenTag(chosen.generation)}] ${analyzePhenotype(chosen).shortName}</strong><br>
+            EST. VALUE: <span style="color:var(--emerald);">${fmtMoney(calculateSnakeValue(chosen))}</span><br>
+            ${buildTagsHtml(chosen)}
+          `;
+        }
+      }
+
+      function renderGodModeTab() {
+        const grid = document.getElementById('god-loci-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        const lociMeta = getAllLociMeta();
+        getAllToggleLoci().forEach(key => {
+          const meta = lociMeta[key];
+          if (!meta) return;
+          const lvl = godSelection[key] || 0;
+          const statusTxt = lvl === 0 ? '0:WT' : (lvl === 1 ? (meta.type === 'rec' ? '1:HET' : '1:VIS') : (meta.type === 'rec' ? '2:VIS' : '2:SUP'));
+          const div = document.createElement('div');
+          div.className = 'god-toggle' + (lvl === 1 ? ' active-1' : (lvl === 2 ? ' active-2' : ''));
+          div.innerHTML = `<span>${meta.label || meta.name}</span><strong>${statusTxt}</strong>`;
+          div.addEventListener('click', () => {
+            godSelection[key] = (lvl + 1) % 3;
+            renderGodModeTab();
+          });
+          grid.appendChild(div);
+        });
+
+        const previewSnake = buildGodSnakePreview();
+        renderSnakeCanvas(document.getElementById('canvas-god-preview'), previewSnake);
+        document.getElementById('god-preview-name').textContent = analyzePhenotype(previewSnake).fullName;
+        document.getElementById('god-preview-val').textContent = `EST. VALUE: ${fmtMoney(calculateSnakeValue(previewSnake))}`;
+      }
+
+      function buildGodSnakePreview() {
+        const sex = document.getElementById('god-sex').value;
+        const bel = document.getElementById('god-bel').value.split(',');
+        const blk = document.getElementById('god-blk').value.split(',');
+        const g = createDefaultGenes();
+        g.bel = bel;
+        g.blk = blk;
+        getAllToggleLoci().forEach(k => { g[k] = godSelection[k] || 0; });
+        return createSnake({
+          sex,
+          weight: sex === 'F' ? 1650 : 950,
+          genes: g,
+          bananaMaker: g.banana >= 1 && sex === 'M' ? 'MM' : null,
+          seed: 77777,
+          generation: 0
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         10. INTERACTIVE MODALS (4-GEN PEDIGREE, WORLD-FIRST, DINKER, 50/50 SPLIT)
+         ------------------------------------------------------------------------ */
+      function openDossierModal(snake) {
+        const pheno = analyzePhenotype(snake);
+        const g = normalizeGenes(snake.genes);
+        const lociMeta = getAllLociMeta();
+        const rows = [];
+
+        rows.push(`<tr><td>BEL Complex</td><td>${g.bel[0]} / ${g.bel[1]}</td></tr>`);
+        rows.push(`<tr><td>BlkEL Complex</td><td>${g.blk[0]} / ${g.blk[1]}</td></tr>`);
+
+        getAllToggleLoci().forEach(k => {
+          const c = g[k] || 0;
+          const poss = (snake.possHets && snake.possHets[k]) || 0;
+          const meta = lociMeta[k];
+          if ((c > 0 || poss > 0) && meta) {
+            const desc = c === 2
+              ? (meta.type === 'rec' ? 'Homozygous Visual (2/2)' : `Super Form (${meta.superLabel})`)
+              : (poss > 0 ? `${poss}% Possible Het (Unverified)` : (meta.type === 'rec' ? '100% Heterozygous Carrier' : 'Single Copy Visual'));
+            rows.push(`<tr><td>${meta.name}</td><td>${desc}</td></tr>`);
+          }
+        });
+
+        const ped = snake.pedigree || {
+          sire: 'Wild / Foundation Import',
+          dam: 'Wild / Foundation Import',
+          paternalGrandparents: 'Unknown x Unknown',
+          maternalGrandparents: 'Unknown x Unknown',
+          greatGrandparents: 'F0 Wild Stock'
+        };
+        const genBonusPct = Math.min(25, (snake.generation || 0) * 5);
+
+        document.getElementById('modal-title').textContent = `[4-GEN PEDIGREE & GENETIC DOSSIER // #${snake.id}]`;
+        document.getElementById('modal-body').innerHTML = `
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
+            <div class="snake-canvas-wrap"><canvas id="canvas-modal-snake" width="96" height="96"></canvas></div>
+            <div>
+              <div style="font-weight:bold;color:var(--emerald);font-size:14px;">${pheno.fullName}</div>
+              ${pheno.customMorphName ? `<div style="color:var(--purple-bright);font-weight:bold;font-size:11px;">WORLD-FIRST LINE: "${pheno.customMorphName}"</div>` : ''}
+              <div style="font-size:11px;color:var(--silver-mid);margin-top:3px;">SEX: [${snake.sex}] | WEIGHT: ${Math.round(snake.weight)}g | GEN: ${getGenTag(snake.generation)} (+${genBonusPct}% CBB BONUS)</div>
+              <div style="font-size:11px;color:var(--cyan-bright);margin-top:2px;">EST. MARKET VALUE: ${fmtMoney(calculateSnakeValue(snake))}</div>
+            </div>
+          </div>
+
+          <div style="font-weight:bold;color:var(--cyan-bright);font-size:11px;">4-GENERATION ANCESTRY TREE:</div>
+          <div class="pedigree-tree">
+            <div class="ped-node"><strong style="color:var(--cyan-bright);">SIRE (P1):</strong><br>${ped.sire}</div>
+            <div class="ped-node"><strong style="color:var(--amber-bright);">DAM (P1):</strong><br>${ped.dam}</div>
+            <div class="ped-node"><strong style="color:var(--silver-mid);">PATERNAL GRANDPARENTS (G2):</strong><br>${ped.paternalGrandparents}</div>
+            <div class="ped-node"><strong style="color:var(--silver-mid);">MATERNAL GRANDPARENTS (G2):</strong><br>${ped.maternalGrandparents}</div>
+            <div class="ped-node" style="grid-column:1/-1;"><strong style="color:var(--silver-dim);">GREAT-GRANDPARENTS LINEAGE (G3):</strong> ${ped.greatGrandparents}</div>
+          </div>
+
+          <table class="locus-table">
+            <thead><tr><th>GENETIC LOCUS</th><th>ALLELIC STATE</th></tr></thead>
+            <tbody>${rows.join('')}</tbody>
+          </table>
+        `;
+        document.getElementById('modal-overlay').style.display = 'flex';
+        renderSnakeCanvas(document.getElementById('canvas-modal-snake'), snake);
+      }
+
+      function openHatchRevealModal(hatchedList, titleText, onDoneCallback) {
+        const sigCounts = getSignatureCounts();
+        document.getElementById('modal-title').textContent = `[${titleText} // ${hatchedList.length} HATCHLINGS]`;
+        const body = document.getElementById('modal-body');
+        body.innerHTML = `
+          <div style="font-size:11px;color:var(--silver-mid);margin-bottom:6px;">
+            Visual inspection of newly hatched clutch. Duplicate counts reflect current rack totals:
+          </div>
+          <div class="hatch-reveal-grid" id="hatch-reveal-cards"></div>
+          <button class="btn btn-emerald btn-block" id="btn-hatch-continue">[CONFIRM &amp; CONTINUE]</button>
+        `;
+
+        const grid = body.querySelector('#hatch-reveal-cards');
+        hatchedList.forEach(baby => {
+          const pheno = analyzePhenotype(baby);
+          const val = calculateSnakeValue(baby);
+          const totalOwned = sigCounts[pheno.signature] || 1;
+          const card = document.createElement('div');
+          card.className = 'hatch-reveal-card' + (pheno.geneCount >= 2 || pheno.visualRecessiveCount >= 1 ? ' rare-hatch' : '');
+          card.innerHTML = `
+            <div>
+              <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px;">
+                <canvas width="56" height="56" style="width:56px;height:56px;image-rendering:pixelated;border:1px solid var(--border-mid);flex-shrink:0;"></canvas>
+                <div style="font-size:10px;min-width:0;">
+                  <strong style="color:var(--silver-bright);display:block;word-break:break-word;">#${baby.id} [${baby.sex}] ${pheno.shortName}</strong>
+                  <span style="color:var(--emerald);font-weight:bold;">${fmtMoney(val)}</span>
+                  ${totalOwned > 1 ? `<span class="dup-badge">x${totalOwned}</span>` : `<span class="tag tag-vis" style="margin-left:3px;">NEW</span>`}
+                </div>
+              </div>
+              <div style="margin-bottom:4px;">${buildTagsHtml(baby)}</div>
+            </div>
+            <button class="btn btn-sm btn-amber btn-block" data-sell-baby="${baby.id}">[QUICK SELL ${fmtMoney(val)}]</button>
+          `;
+          renderSnakeCanvas(card.querySelector('canvas'), baby);
+
+          const sellBtn = card.querySelector(`[data-sell-baby="${baby.id}"]`);
+          sellBtn.addEventListener('click', () => {
+            if (state.snakes.length <= 2) {
+              showToast('KEEP AT LEAST 2 SPECIMENS IN YOUR RACK!', 'warn');
+              return;
+            }
+            const idx = state.snakes.findIndex(s => s.id === baby.id);
+            if (idx !== -1) {
+              state.snakes.splice(idx, 1);
+              state.cash += val;
+              sellBtn.disabled = true;
+              sellBtn.textContent = `[SOLD +${fmtMoney(val)}]`;
+              renderHUD();
+              renderRack();
+            }
+          });
+
+          grid.appendChild(card);
+        });
+
+        document.getElementById('modal-overlay').style.display = 'flex';
+        body.querySelector('#btn-hatch-continue').addEventListener('click', () => {
+          document.getElementById('modal-overlay').style.display = 'none';
+          if (typeof onDoneCallback === 'function') onDoneCallback();
+        });
+      }
+
+      function openWorldFirstNamingModal(dexEntry) {
+        document.getElementById('modal-title').textContent = `[WORLD-FIRST MORPH DISCOVERY!]`;
+        document.getElementById('modal-body').innerHTML = `
+          <div style="font-size:12px;color:var(--silver-bright);margin-bottom:8px;">
+            You are the first breeder in the lab registry to produce:<br>
+            <strong style="color:var(--emerald);font-size:14px;">${dexEntry.displayName}</strong>
+          </div>
+          <div style="font-size:11px;color:var(--silver-mid);margin-bottom:10px;">
+            Assign a permanent designer morph name below. Every future specimen hatched with this exact genetic combo receives a permanent <strong>+25% World-First Value Bonus</strong>.
+          </div>
+          <input type="text" class="text-input" id="wf-name-input" maxlength="28" value="${dexEntry.customName || ''}" placeholder="e.g. Obsidian Kingpin, Solar Storm..." style="margin-bottom:10px;" />
+          <button class="btn btn-purple btn-block" id="btn-save-wf-name">[REGISTER WORLD-FIRST MORPH NAME]</button>
+        `;
+        document.getElementById('modal-overlay').style.display = 'flex';
+        document.getElementById('btn-save-wf-name').addEventListener('click', () => {
+          const val = document.getElementById('wf-name-input').value.trim();
+          if (val) {
+            dexEntry.customName = val;
+            showToast(`WORLD-FIRST REGISTERED: "${val.toUpperCase()}" (+25% VALUE BONUS ACTIVE)!`, 'rare');
+          }
+          document.getElementById('modal-overlay').style.display = 'none';
+          renderAll();
+        });
+      }
+
+      function openDinkerProveOutModal(proj) {
+        document.getElementById('modal-title').textContent = `[DINKER GENE PROVED OUT!]`;
+        document.getElementById('modal-body').innerHTML = `
+          <div style="font-size:12px;color:var(--silver-bright);margin-bottom:8px;">
+            Breakthrough in the breeding rack! <strong>Dinker #${proj.id} (${proj.quirkLabel})</strong> has proved out as a heritable <strong style="color:var(--emerald);">${proj.mode === 'inc' ? 'CO-DOMINANT' : 'RECESSIVE'}</strong> mutation!
+          </div>
+          <div style="font-size:11px;color:var(--silver-mid);margin-bottom:10px;">
+            Name your newly discovered morph locus below to inject it permanently into the ROYAL genetics engine, Punnett simulator, and MorphDex:
+          </div>
+          <input type="text" class="text-input" id="dinker-gene-name-input" maxlength="24" placeholder="e.g. Granite Ghost, Monarch Stripe..." style="margin-bottom:10px;" />
+          <button class="btn btn-emerald btn-block" id="btn-confirm-dinker-name">[ESTABLISH NEW GENETIC LOCUS]</button>
+        `;
+        document.getElementById('modal-overlay').style.display = 'flex';
+        document.getElementById('btn-confirm-dinker-name').addEventListener('click', () => {
+          const nameVal = document.getElementById('dinker-gene-name-input').value.trim() || `Dinker Line #${proj.id}`;
+          document.getElementById('modal-overlay').style.display = 'none';
+          finalizeDinkerProveOut(proj, nameVal);
+        });
+      }
+
+      function openSyndicateDraftModal(clutchIndex) {
+        const clutch = state.clutches[clutchIndex];
+        if (!clutch) return;
+        const pickLimit = Math.floor(clutch.eggs.length / 2);
+        const freeTubs = getRackCapacity() - state.snakes.length;
+        if (freeTubs < pickLimit) {
+          showToast(`NEED ${pickLimit} FREE TUBS IN RACK FOR YOUR CLUTCH SPLIT!`, 'warn');
+          return;
+        }
+
+        const selectedIndices = new Set();
+
+        function renderDraftBody() {
+          document.getElementById('modal-title').textContent = `[50/50 CLUTCH SPLIT DRAFT // PICK ${pickLimit} OF ${clutch.eggs.length}]`;
+          const body = document.getElementById('modal-body');
+          body.innerHTML = `
+            <div style="font-size:11px;color:var(--silver-mid);margin-bottom:6px;">
+              Partner <strong>${clutch.partnerHandle}</strong> split the clutch 50/50. Tap <strong>${pickLimit} hatchlings</strong> below to claim into your rack (${selectedIndices.size}/${pickLimit} selected):
+            </div>
+            <div class="draft-grid" id="draft-cards-grid"></div>
+            <button class="btn btn-emerald btn-block" id="btn-confirm-draft" ${selectedIndices.size === pickLimit ? '' : 'disabled'}>
+              [CLAIM ${selectedIndices.size}/${pickLimit} SELECTED HATCHLINGS]
+            </button>
+          `;
+
+          const grid = body.querySelector('#draft-cards-grid');
+          clutch.eggs.forEach((egg, idx) => {
+            const s = egg.snake;
+            const pheno = analyzePhenotype(s);
+            const val = calculateSnakeValue(s);
+            const picked = selectedIndices.has(idx);
+            const card = document.createElement('div');
+            card.className = 'draft-card' + (picked ? ' picked' : '');
+            card.innerHTML = `
+              <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px;">
+                <canvas width="48" height="48" style="width:48px;height:48px;image-rendering:pixelated;border:1px solid var(--border-mid);"></canvas>
+                <div style="font-size:10px;">
+                  <strong style="color:${picked ? 'var(--emerald)' : 'var(--silver-bright)'};">[${s.sex}] ${pheno.shortName}</strong><br>
+                  <span style="color:var(--cyan-bright);">${fmtMoney(val)}</span>
+                </div>
+              </div>
+              <div style="font-size:9px;color:var(--silver-mid);">${picked ? '[SELECTED FOR RACK]' : '[TAP TO DRAFT]'}</div>
+            `;
+            renderSnakeCanvas(card.querySelector('canvas'), s);
+            card.addEventListener('click', () => {
+              if (selectedIndices.has(idx)) {
+                selectedIndices.delete(idx);
+              } else if (selectedIndices.size < pickLimit) {
+                selectedIndices.add(idx);
+              }
+              renderDraftBody();
+            });
+            grid.appendChild(card);
+          });
+
+          body.querySelector('#btn-confirm-draft').addEventListener('click', () => {
+            if (selectedIndices.size !== pickLimit) return;
+            const kept = [];
+            selectedIndices.forEach(i => kept.push(clutch.eggs[i].snake));
+            state.clutches.splice(clutchIndex, 1);
+            kept.forEach(s => state.snakes.push(s));
+            document.getElementById('modal-overlay').style.display = 'none';
+            showToast(`CLUTCH SPLIT COMPLETE! CLAIMED ${kept.length} HOLDBACKS FROM ${clutch.partnerHandle}.`, 'rare');
+            processHatchedSnakes(kept, `SYNDICATE SPLIT DRAFT (${clutch.partnerHandle})`, false);
+            renderAll();
+          });
+        }
+
+        document.getElementById('modal-overlay').style.display = 'flex';
+        renderDraftBody();
+      }
+
+      function runShedTest(snake) {
+        if (state.upgrades.shedtest < 1) {
+          showToast('UNLOCK SHED-TEST GENETIC SEQUENCER FIRST!', 'warn');
+          return;
+        }
+        const cost = 75;
+        if (state.cash < cost) {
+          showToast(`NEED ${fmtMoney(cost)} FOR PCR SHED SEQUENCING!`, 'warn');
+          return;
+        }
+        state.cash -= cost;
+        const lociMeta = getAllLociMeta();
+        const confirmed = [];
+        const cleared = [];
+        Object.keys(snake.possHets || {}).forEach(k => {
+          const lbl = lociMeta[k] ? lociMeta[k].label : k;
+          if ((snake.genes[k] || 0) === 1) {
+            confirmed.push(lbl);
+          } else {
+            cleared.push(lbl);
+          }
+        });
+        snake.possHets = {};
+        if (confirmed.length > 0) {
+          showToast(`PCR POSITIVE! CONFIRMED 100% HET: ${confirmed.join(', ').toUpperCase()}`, 'rare');
+        } else {
+          showToast(`PCR NEGATIVE: NOT CARRYING ${cleared.join(', ').toUpperCase()}`, 'info');
+        }
+        renderAll();
+      }
+
+      function renderAll() {
+        renderHUD();
+        renderCareAndUpgrades();
+        renderRack();
+        renderBreedingTab();
+        renderDexTab();
+        renderAuctionDropdowns();
+        renderAuctionUI();
+        renderWonderTradeTab();
+        renderGodModeTab();
+      }
+
+      /* ------------------------------------------------------------------------
+         11. SAVE / LOAD & EVENT WIRING
+         ------------------------------------------------------------------------ */
+      function saveGame() {
+        try {
+          const payload = {
+            cash: state.cash,
+            humidity: state.humidity,
+            nextSnakeId: state.nextSnakeId,
+            nextClutchId: state.nextClutchId,
+            nextDinkerId: state.nextDinkerId,
+            autoBreedEnabled: state.autoBreedEnabled,
+            autoSellEnabled: state.autoSellEnabled,
+            upgrades: state.upgrades,
+            snakes: state.snakes,
+            clutches: state.clutches,
+            morphDex: state.morphDex,
+            dinkerProjects: state.dinkerProjects,
+            provedDinkerGenes: state.provedDinkerGenes
+          };
+          localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+          const ind = document.getElementById('save-indicator');
+          if (ind) ind.textContent = '[SYS: SAVED]';
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function initStarterCollection() {
+        const incDomKeys = getIncDomKeys();
+        const recKeys = getRecessiveKeys();
+        const belAlleles = BASE_LOCI_META.bel.alleles;
+        const blkAlleles = BASE_LOCI_META.blk.alleles;
+
+        function buildRandomStarterSnake(sex, weight) {
+          const g = createDefaultGenes();
+          const styleRoll = Math.random();
+
+          if (styleRoll < 0.34) {
+            // BEL or BlkEL complex allele + 1 co-dom + 100% het recessive
+            if (Math.random() < 0.5) {
+              g.bel = [pick(belAlleles), 'wt'];
+            } else {
+              g.blk = [pick(blkAlleles), 'wt'];
+            }
+            g[pick(incDomKeys)] = 1;
+            g[pick(recKeys)] = 1;
+          } else if (styleRoll < 0.68) {
+            // Double co-dom combo + 100% het recessive
+            const k1 = pick(incDomKeys);
+            let k2 = pick(incDomKeys);
+            if (k2 === k1) k2 = incDomKeys[(incDomKeys.indexOf(k1) + 1) % incDomKeys.length];
+            g[k1] = 1;
+            g[k2] = 1;
+            g[pick(recKeys)] = 1;
+          } else {
+            // Single co-dom + double 100% het recessives for early multi-rec projects
+            g[pick(incDomKeys)] = 1;
+            const r1 = pick(recKeys);
+            let r2 = pick(recKeys);
+            if (r2 === r1) r2 = recKeys[(recKeys.indexOf(r1) + 1) % recKeys.length];
+            g[r1] = 1;
+            g[r2] = 1;
+          }
+
+          return createSnake({
+            sex,
+            weight,
+            genes: g,
+            bananaMaker: g.banana >= 1 && sex === 'M' ? (Math.random() < 0.5 ? 'MM' : 'FM') : null,
+            generation: 0
+          });
+        }
+
+        state.snakes = [
+          buildRandomStarterSnake('M', randInt(860, 1020)),
+          buildRandomStarterSnake('M', randInt(850, 990)),
+          buildRandomStarterSnake('M', randInt(840, 970)),
+          buildRandomStarterSnake('F', randInt(1560, 1740)),
+          buildRandomStarterSnake('F', randInt(1540, 1710)),
+          buildRandomStarterSnake('F', randInt(1520, 1680))
+        ];
+        state.snakes.forEach(s => registerMorphInDex(s, 'ACQUIRED'));
+      }
+
+      function loadGame() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) {
+            initStarterCollection();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.cash === 'number') state.cash = parsed.cash;
+          if (typeof parsed.humidity === 'number') state.humidity = parsed.humidity;
+          if (typeof parsed.nextSnakeId === 'number') state.nextSnakeId = parsed.nextSnakeId;
+          if (typeof parsed.nextClutchId === 'number') state.nextClutchId = parsed.nextClutchId;
+          if (typeof parsed.nextDinkerId === 'number') state.nextDinkerId = parsed.nextDinkerId;
+          state.autoBreedEnabled = Boolean(parsed.autoBreedEnabled);
+          state.autoSellEnabled = Boolean(parsed.autoSellEnabled);
+          if (parsed.upgrades) state.upgrades = { ...state.upgrades, ...parsed.upgrades };
+          if (parsed.morphDex && typeof parsed.morphDex === 'object') {
+            state.morphDex = {};
+            Object.entries(parsed.morphDex).forEach(([sig, entry]) => {
+              if (entry && typeof entry === 'object') {
+                state.morphDex[sig] = {
+                  signature: entry.signature || sig,
+                  displayName: entry.displayName || sig.split('|').join(' '),
+                  customName: entry.customName || null,
+                  geneCount: typeof entry.geneCount === 'number' ? entry.geneCount : 1,
+                  isBEL: Boolean(entry.isBEL),
+                  isBlkEL: Boolean(entry.isBlkEL),
+                  isMultiRec: Boolean(entry.isMultiRec),
+                  hatchedCount: typeof entry.hatchedCount === 'number' ? entry.hatchedCount : 1,
+                  isWorldFirst: Boolean(entry.isWorldFirst)
+                };
+              }
+            });
+          }
+          if (parsed.dinkerProjects) state.dinkerProjects = parsed.dinkerProjects;
+          if (Array.isArray(parsed.provedDinkerGenes)) {
+            state.provedDinkerGenes = parsed.provedDinkerGenes;
+            state.provedDinkerGenes.forEach(dg => {
+              if (typeof godSelection[dg.key] !== 'number') godSelection[dg.key] = 0;
+            });
+          }
+          if (Array.isArray(parsed.snakes) && parsed.snakes.length > 0) {
+            state.snakes = parsed.snakes.map(s => ({ ...s, genes: normalizeGenes(s.genes) }));
+          } else {
+            initStarterCollection();
+          }
+          if (Array.isArray(parsed.clutches)) {
+            state.clutches = parsed.clutches.map(c => ({
+              ...c,
+              eggs: c.eggs.map(e => ({ ...e, snake: { ...e.snake, genes: normalizeGenes(e.snake.genes) } }))
+            }));
+          }
+        } catch (err) {
+          initStarterCollection();
+        }
+      }
+
+      function bindEvents() {
+        // Bottom dock 7-tab switching
+        document.querySelectorAll('#bottom-dock .nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tab = btn.getAttribute('data-tab');
+            document.querySelectorAll('#bottom-dock .nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            const pane = document.getElementById('tab-' + tab);
+            if (pane) pane.classList.add('active');
+            document.getElementById('main-viewport').scrollTop = 0;
+            renderAll();
+          });
+        });
+
+        // Active care buttons
+        document.getElementById('btn-mist').addEventListener('click', () => {
+          state.humidity = Math.min(100, state.humidity + 12);
+          state.mistStreak = Math.min(25, state.mistStreak + 1);
+          state.lastMistTime = Date.now();
+          const bonus = Math.round((8 + state.upgrades.thermostat * 3) * (1 + state.mistStreak * 0.08));
+          state.cash += bonus;
+          renderHUD();
+          renderCareAndUpgrades();
+        });
+
+        document.getElementById('btn-feed').addEventListener('click', () => {
+          const gain = 18 + state.upgrades.ratcolony * 6;
+          state.snakes.forEach(s => {
+            const cap = s.sex === 'M' ? 1400 : 2600;
+            s.weight = Math.min(cap, s.weight + gain);
+          });
+          showToast(`FED ENTIRE RACK (+${gain}g WEIGHT GAIN)`, 'info');
+          renderAll();
+        });
+
+        // Rack filter & sort buttons
+        document.querySelectorAll('#rack-filters button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#rack-filters button').forEach(b => b.classList.remove('btn-emerald'));
+            btn.classList.add('btn-emerald');
+            state.rackFilter = btn.getAttribute('data-filter');
+            renderRack();
+          });
+        });
+
+        document.getElementById('btn-sort-rack').addEventListener('click', () => {
+          const order = ['VALUE', 'MORPH', 'WEIGHT', 'ID'];
+          const next = order[(order.indexOf(state.rackSort) + 1) % order.length];
+          state.rackSort = next;
+          document.getElementById('btn-sort-rack').textContent = `[SORT: ${next}]`;
+          renderRack();
+        });
+
+        document.getElementById('btn-sell-dups').addEventListener('click', () => {
+          const seenSigs = new Set();
+          const sortedByVal = [...state.snakes].sort((a, b) => calculateSnakeValue(b) - calculateSnakeValue(a));
+          const toKeep = [];
+          let soldCount = 0;
+          let soldValue = 0;
+
+          sortedByVal.forEach(s => {
+            const sig = analyzePhenotype(s).signature;
+            if (!seenSigs.has(sig)) {
+              seenSigs.add(sig);
+              toKeep.push(s);
+            } else {
+              soldCount++;
+              soldValue += calculateSnakeValue(s);
+            }
+          });
+
+          if (soldCount === 0) {
+            showToast('NO DUPLICATE MORPHS IN RACK TO SELL.', 'info');
+            return;
+          }
+          state.snakes = toKeep;
+          state.cash += soldValue;
+          showToast(`SOLD ${soldCount} DUPLICATE MORPHS FOR ${fmtMoney(soldValue)} (KEPT HIGHEST VALUE OF EACH)!`, 'rare');
+          renderAll();
+        });
+
+        // Breeding selectors & pairing button
+        document.getElementById('select-sire').addEventListener('change', renderBreedingTab);
+        document.getElementById('select-dam').addEventListener('change', renderBreedingTab);
+
+        document.getElementById('btn-pair-snakes').addEventListener('click', () => {
+          const sireId = Number(document.getElementById('select-sire').value);
+          const damId = Number(document.getElementById('select-dam').value);
+          const sire = state.snakes.find(s => s.id === sireId);
+          const dam = state.snakes.find(s => s.id === damId);
+          if (!sire || !dam) {
+            showToast('SELECT BOTH AN ADULT MALE (>=800g) AND FEMALE (>=1500g)!', 'warn');
+            return;
+          }
+          if (state.clutches.length >= getIncubatorCapacity()) {
+            showToast(`INCUBATOR FULL (${state.clutches.length}/${getIncubatorCapacity()} CLUTCHES)! HATCH READY CLUTCHES FIRST.`, 'warn');
+            return;
+          }
+          dam.weight = Math.max(1250, dam.weight - 150);
+          const extraEggs = (DEX_PERKS_CATALOG[0].check() ? 1 : 0) + (DEX_PERKS_CATALOG[4].check() ? 2 : 0);
+          const clutchSize = randInt(4 + extraEggs, 7 + extraEggs);
+          const eggs = [];
+          for (let i = 0; i < clutchSize; i++) {
+            eggs.push({ snake: breedOffspring(sire, dam, false), progress: 0, slit: false });
+          }
+          state.clutches.push({
+            id: state.nextClutchId++,
+            pairLabel: `${analyzePhenotype(sire).shortName} x ${analyzePhenotype(dam).shortName}`,
+            eggs
+          });
+          showToast(`CLUTCH LAID! ${clutchSize} EGGS PLACED IN INCUBATOR.`, 'rare');
+          renderAll();
+        });
+
+        // Auto-breed & auto-sell toggles
+        document.getElementById('btn-toggle-autobreed').addEventListener('click', () => {
+          if (state.upgrades.autobreeder < 1) {
+            showToast('UNLOCK AUTOMATED PAIRING & HATCHER AI IN LAB UPGRADES FIRST!', 'warn');
+            return;
+          }
+          state.autoBreedEnabled = !state.autoBreedEnabled;
+          showToast(`AUTO-BREEDING & HATCHING: ${state.autoBreedEnabled ? 'ENABLED (8s PACE, MAX 2 AUTO CLUTCHES)' : 'DISABLED'}`, 'info');
+          renderBreedingTab();
+        });
+
+        document.getElementById('btn-toggle-autosell').addEventListener('click', () => {
+          if (state.upgrades.autobreeder < 1) {
+            showToast('UNLOCK AUTOMATED PAIRING & HATCHER AI IN LAB UPGRADES FIRST!', 'warn');
+            return;
+          }
+          state.autoSellEnabled = !state.autoSellEnabled;
+          showToast(`AUTO-SELL HATCHLINGS <$250: ${state.autoSellEnabled ? 'ENABLED' : 'DISABLED'}`, 'info');
+          renderBreedingTab();
+        });
+
+        // Syndicate refresh
+        document.getElementById('btn-refresh-syndicate').addEventListener('click', () => {
+          if (state.cash < 150) {
+            showToast('NEED $150 TO ROTATE SYNDICATE STUD PARTNERS!', 'warn');
+            return;
+          }
+          state.cash -= 150;
+          generateSyndicateOffers();
+          showToast('SYNDICATE PARTNER BOARD REFRESHED!', 'info');
+          renderAll();
+        });
+
+        // MorphDex Search & Filters
+        document.getElementById('dex-search-input').addEventListener('input', (e) => {
+          state.dexSearch = e.target.value;
+          renderDexTab();
+        });
+
+        document.querySelectorAll('#dex-filters button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#dex-filters button').forEach(b => b.classList.remove('btn-cyan'));
+            btn.classList.add('btn-cyan');
+            state.dexFilter = btn.getAttribute('data-dexfilter');
+            renderDexTab();
+          });
+        });
+
+        // Auction buttons
+        document.getElementById('btn-start-consign').addEventListener('click', () => {
+          if (state.playerAuction) return;
+          if (state.snakes.length <= 2) {
+            showToast('KEEP AT LEAST 2 SNAKES IN YOUR RACK!', 'warn');
+            return;
+          }
+          const id = Number(document.getElementById('select-consign-snake').value);
+          const snake = state.snakes.find(s => s.id === id);
+          if (!snake) return;
+          state.snakes = state.snakes.filter(s => s.id !== id);
+          const mult = DEX_PERKS_CATALOG[1].check() ? 0.75 : 0.65;
+          const startBid = Math.max(35, Math.round(calculateSnakeValue(snake) * mult));
+          state.playerAuction = {
+            snake,
+            timeLeft: 20.0,
+            currentBid: startBid,
+            leader: '@FloorReserve',
+            nextBotBidIn: 1.5,
+            feed: [{ text: `CONSIGNMENT LIVE AT ${fmtMoney(startBid)}`, cls: '' }]
+          };
+          renderAll();
+        });
+
+        function placePlayerExpoBid(mult) {
+          const ea = state.expoAuction;
+          if (!ea || ea.isPlayerLeading) return;
+          const nextBid = Math.max(ea.currentBid + 15, Math.round(ea.currentBid * mult));
+          if (state.cash < nextBid) {
+            showToast('INSUFFICIENT FUNDS FOR THIS BID!', 'warn');
+            return;
+          }
+          if (ea.isPlayerLeading === false && ea.prevPlayerEscrow) {
+            state.cash += ea.prevPlayerEscrow;
+          }
+          state.cash -= nextBid;
+          ea.prevPlayerEscrow = nextBid;
+          ea.currentBid = nextBid;
+          ea.leader = '@YOU (ROYAL LAB)';
+          ea.isPlayerLeading = true;
+          ea.feed.unshift({ text: `YOU BID ${fmtMoney(nextBid)}`, cls: 'player' });
+          if (ea.feed.length > 20) ea.feed.pop();
+          renderHUD();
+          renderAuctionUI();
+        }
+
+        function snipeExpoAuction() {
+          const ea = state.expoAuction;
+          if (!ea || ea.timeLeft > 5.0 || ea.timeLeft <= 0) {
+            showToast('SNIPE ONLY UNLOCKS IN THE FINAL 5.0 SECONDS!', 'warn');
+            return;
+          }
+          const snipeCost = Math.max(20, Math.round(ea.currentBid * 1.10));
+          if (state.cash < snipeCost) {
+            showToast('INSUFFICIENT FUNDS TO SNIPE THIS LOT!', 'warn');
+            return;
+          }
+          if (ea.prevPlayerEscrow) {
+            state.cash += ea.prevPlayerEscrow;
+          }
+          state.cash -= snipeCost;
+          ea.prevPlayerEscrow = snipeCost;
+          ea.currentBid = snipeCost;
+          ea.leader = '@YOU [LAST-SECOND SNIPE]';
+          ea.isPlayerLeading = true;
+          ea.timeLeft = 0;
+          ea.feed.unshift({ text: `LAST-SECOND SNIPE AT ${fmtMoney(snipeCost)}!`, cls: 'player' });
+          tickAuctions(0);
+        }
+
+        document.getElementById('btn-bid-step').addEventListener('click', () => placePlayerExpoBid(1.15));
+        document.getElementById('btn-bid-jump').addEventListener('click', snipeExpoAuction);
+
+        // Wonder trade
+        document.getElementById('select-wonder-snake').addEventListener('change', renderWonderTradeTab);
+        document.getElementById('btn-wonder-trade').addEventListener('click', () => {
+          if (state.snakes.length <= 2) {
+            showToast('KEEP AT LEAST 2 SPECIMENS IN YOUR COLONY!', 'warn');
+            return;
+          }
+          const id = Number(document.getElementById('select-wonder-snake').value);
+          const idx = state.snakes.findIndex(s => s.id === id);
+          if (idx === -1) return;
+
+          state.snakes.splice(idx, 1);
+          const inbound = generateRandomExpoSnake(true);
+          state.snakes.push(inbound);
+          registerMorphInDex(inbound, 'ACQUIRED');
+
+          const resBox = document.getElementById('wonder-result-box');
+          resBox.style.display = 'block';
+          renderSnakeCanvas(document.getElementById('canvas-wt-in'), inbound);
+          document.getElementById('wt-in-name').textContent = `#${inbound.id} [${getGenTag(inbound.generation)}] // ${analyzePhenotype(inbound).shortName}`;
+          document.getElementById('wt-in-meta').textContent = `EST. VALUE: ${fmtMoney(calculateSnakeValue(inbound))}`;
+          document.getElementById('wt-in-tags').innerHTML = buildTagsHtml(inbound);
+
+          const isDinker = Boolean(inbound.dinker);
+          showToast(
+            isDinker
+              ? `RARE DINKER IMPORT ARRIVED VIA WONDER TRADE: ${analyzePhenotype(inbound).shortName.toUpperCase()}!`
+              : `WONDER TRADE COMPLETE! RECEIVED ${analyzePhenotype(inbound).shortName.toUpperCase()}`,
+            'rare'
+          );
+          renderAll();
+        });
+
+        // Save export / import / reset
+        document.getElementById('btn-export-save').addEventListener('click', () => {
+          saveGame();
+          const box = document.getElementById('save-string-box');
+          box.value = btoa(unescape(encodeURIComponent(localStorage.getItem(SAVE_KEY) || '')));
+          box.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          showToast('SAVE STRING EXPORTED & COPIED TO CLIPBOARD!', 'info');
+        });
+
+        document.getElementById('btn-import-save').addEventListener('click', () => {
+          try {
+            const rawB64 = document.getElementById('save-string-box').value.trim();
+            if (!rawB64) return;
+            const jsonStr = decodeURIComponent(escape(atob(rawB64)));
+            JSON.parse(jsonStr);
+            localStorage.setItem(SAVE_KEY, jsonStr);
+            loadGame();
+            renderAll();
+            showToast('SAVE ARCHIVE RESTORED SUCCESSFULLY!', 'rare');
+          } catch (err) {
+            showToast('INVALID SAVE PAYLOAD STRING!', 'warn');
+          }
+        });
+
+        document.getElementById('btn-hard-reset').addEventListener('click', () => {
+          localStorage.removeItem(SAVE_KEY);
+          state.cash = 360;
+          state.humidity = 68;
+          state.nextSnakeId = 101;
+          state.nextClutchId = 1;
+          state.nextDinkerId = 1;
+          state.autoBreedEnabled = false;
+          state.autoSellEnabled = false;
+          state.upgrades = { thermostat: 1, ratcolony: 1, arsrack: 0, incubator: 0, mister: 0, shedtest: 0, autobreeder: 0 };
+          state.clutches = [];
+          state.morphDex = {};
+          state.dinkerProjects = {};
+          state.provedDinkerGenes = [];
+          state.playerAuction = null;
+          initStarterCollection();
+          generateSyndicateOffers();
+          spawnExpoAuctionLot();
+          saveGame();
+          renderAll();
+          showToast('LAB ARCHIVE WIPED & RESET TO STARTER COLONY.', 'warn');
+        });
+
+        // God Mode Controls
+        document.getElementById('god-cash-100k').addEventListener('click', () => {
+          state.cash += 100000;
+          showToast('GOD MODE: +$100,000 INJECTED', 'rare');
+          renderAll();
+        });
+
+        document.getElementById('god-cash-10m').addEventListener('click', () => {
+          state.cash += 10000000;
+          showToast('GOD MODE: +$10,000,000 INJECTED', 'rare');
+          renderAll();
+        });
+
+        document.getElementById('god-grow-all').addEventListener('click', () => {
+          state.snakes.forEach(s => {
+            s.weight = s.sex === 'M' ? 980 : 1720;
+          });
+          showToast('GOD MODE: ALL SPECIMENS GROWN TO BREEDING WEIGHT', 'rare');
+          renderAll();
+        });
+
+        document.getElementById('god-hatch-all').addEventListener('click', () => {
+          state.clutches.forEach(cl => cl.eggs.forEach(e => { e.progress = 100; e.slit = true; }));
+          showToast('GOD MODE: ALL ACTIVE CLUTCHES AT 100% READY', 'rare');
+          renderAll();
+        });
+
+        document.getElementById('god-spawn-dinker').addEventListener('click', () => {
+          if (state.snakes.length >= getRackCapacity()) {
+            showToast('RACK FULL! EXPAND ARS RACK CAPACITY FIRST.', 'warn');
+            return;
+          }
+          const dinker = createRandomDinker(null, 950);
+          state.snakes.push(dinker);
+          showToast(`GOD MODE: SPAWNED ${analyzePhenotype(dinker).shortName.toUpperCase()}`, 'rare');
+          renderAll();
+        });
+
+        document.getElementById('god-max-upgrades').addEventListener('click', () => {
+          UPGRADES_CATALOG.forEach(u => { state.upgrades[u.id] = u.maxLvl; });
+          showToast('GOD MODE: ALL FACILITY UPGRADES MAXIMIZED', 'rare');
+          renderAll();
+        });
+
+        document.getElementById('god-sex').addEventListener('change', renderGodModeTab);
+        document.getElementById('god-bel').addEventListener('change', renderGodModeTab);
+        document.getElementById('god-blk').addEventListener('change', renderGodModeTab);
+
+        document.getElementById('god-spawn-btn').addEventListener('click', () => {
+          if (state.snakes.length >= getRackCapacity()) {
+            showToast('RACK FULL! EXPAND ARS RACK CAPACITY FIRST.', 'warn');
+            return;
+          }
+          const customSnake = buildGodSnakePreview();
+          customSnake.seed = randInt(10000, 999999);
+          state.snakes.push(customSnake);
+          registerMorphInDex(customSnake, 'ACQUIRED');
+          showToast(`GOD MODE: SPAWNED ${analyzePhenotype(customSnake).shortName.toUpperCase()}`, 'rare');
+          renderAll();
+        });
+
+        // Modal close
+        document.getElementById('modal-close').addEventListener('click', () => {
+          document.getElementById('modal-overlay').style.display = 'none';
+        });
+        document.getElementById('modal-overlay').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-overlay') {
+            document.getElementById('modal-overlay').style.display = 'none';
+          }
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         12. MAIN SIMULATION LOOP (PACED AUTO-BREEDING & DROPDOWN PROTECTION)
+         ------------------------------------------------------------------------ */
+      let lastFrameTime = performance.now();
+      let saveAccumulator = 0;
+      let autoBreedTimer = 0;
+      let lastBreedUiRender = 0;
+
+      function mainLoop(now) {
+        try {
+          const dt = Math.min(0.25, Math.max(0.001, (now - lastFrameTime) / 1000));
+          lastFrameTime = now;
+
+          // 1. Passive cash & humidity decay
+          state.cash += getPassiveCashPerSec() * dt;
+          const floorHumidity = 45 + state.upgrades.mister * 3;
+          const decayRate = Math.max(0.15, 0.65 - state.upgrades.mister * 0.035);
+          if (state.humidity > floorHumidity) {
+            state.humidity = Math.max(floorHumidity, state.humidity - decayRate * dt);
+          }
+          if (state.mistStreak > 0 && Date.now() - state.lastMistTime > 9000) {
+            state.mistStreak = 0;
+          }
+
+          // 2. Passive rat-colony growth
+          const gPerSec = getPassiveGramsPerSec();
+          if (gPerSec > 0) {
+            state.snakes.forEach(s => {
+              const cap = s.sex === 'M' ? 1400 : 2600;
+              if (s.weight < cap) {
+                s.weight = Math.min(cap, s.weight + gPerSec * dt);
+              }
+            });
+          }
+
+          // 3. Incubator egg progression & Auto-Breeding AI
+          if (state.clutches.length > 0) {
+            let perkSpeedMult = 1.0;
+            try {
+              if (DEX_PERKS_CATALOG[2].check()) perkSpeedMult = 1.18;
+            } catch (e) {
+              perkSpeedMult = 1.0;
+            }
+            const incSpeed = (3.4 + (state.upgrades.thermostat || 1) * 0.65) * perkSpeedMult * dt;
+            let changed = false;
+            state.clutches.forEach(cl => {
+              if (!Array.isArray(cl.eggs)) return;
+              cl.eggs.forEach(egg => {
+                if (typeof egg.progress !== 'number' || Number.isNaN(egg.progress)) egg.progress = 0;
+                if (egg.progress < 100) {
+                  egg.progress = Math.min(100, egg.progress + incSpeed);
+                  changed = true;
+                }
+              });
+            });
+            if (changed && document.getElementById('tab-breed').classList.contains('active')) {
+              if (now - lastBreedUiRender >= 500) {
+                lastBreedUiRender = now;
+                renderBreedingTab();
+              }
+            }
+          }
+
+          if (state.upgrades.autobreeder >= 1 && state.autoBreedEnabled) {
+            autoBreedTimer += dt;
+            if (autoBreedTimer >= 8.0) {
+              autoBreedTimer = 0;
+              let didAutoAction = false;
+
+              // Claim at most ONE non-syndicate hatched clutch per 8s cycle
+              for (let i = 0; i < state.clutches.length; i++) {
+                const cl = state.clutches[i];
+                if (!cl.isSyndicate && cl.eggs.every(e => e.progress >= 100)) {
+                  const kept = [];
+                  let soldCount = 0;
+                  let soldCash = 0;
+
+                  cl.eggs.forEach(e => {
+                    const val = calculateSnakeValue(e.snake);
+                    if (state.autoSellEnabled && val < 250) {
+                      soldCount++;
+                      soldCash += val;
+                      registerMorphInDex(e.snake, 'HATCHED');
+                    } else {
+                      kept.push(e.snake);
+                    }
+                  });
+
+                  const freeTubs = getRackCapacity() - state.snakes.length;
+                  if (freeTubs >= kept.length) {
+                    state.clutches.splice(i, 1);
+                    kept.forEach(s => state.snakes.push(s));
+                    state.cash += soldCash;
+                    const sellNote = soldCount > 0 ? ` (AUTO-SOLD ${soldCount} FOR ${fmtMoney(soldCash)})` : '';
+                    showToast(`AUTO-HATCHER: KEPT ${kept.length} FROM CLUTCH #${cl.id}${sellNote}`, 'rare');
+                    processHatchedSnakes(kept, `AUTO-HATCH CLUTCH #${cl.id}`, true);
+                    didAutoAction = true;
+                  }
+                  break;
+                }
+              }
+
+              // Only auto-pair if active clutches < 2 and rack has at least 10 free tubs
+              if (!didAutoAction && state.clutches.length < 2 && getRackCapacity() - state.snakes.length >= 10) {
+                const readyMales = state.snakes
+                  .filter(s => s.sex === 'M' && s.weight >= 800)
+                  .sort((a, b) => calculateSnakeValue(b) - calculateSnakeValue(a));
+                const readyFemales = state.snakes
+                  .filter(s => s.sex === 'F' && s.weight >= 1500)
+                  .sort((a, b) => calculateSnakeValue(b) - calculateSnakeValue(a));
+
+                if (readyMales.length > 0 && readyFemales.length > 0) {
+                  const sire = readyMales[0];
+                  const dam = readyFemales[0];
+                  dam.weight = Math.max(1250, dam.weight - 150);
+                  const clutchSize = randInt(4, 6);
+                  const eggs = [];
+                  for (let k = 0; k < clutchSize; k++) {
+                    eggs.push({ snake: breedOffspring(sire, dam, false), progress: 0, slit: false });
+                  }
+                  state.clutches.push({
+                    id: state.nextClutchId++,
+                    pairLabel: `[AUTO] ${analyzePhenotype(sire).shortName} x ${analyzePhenotype(dam).shortName}`,
+                    eggs
+                  });
+                  showToast(`AUTO-BREEDER: PAIRED #${sire.id} x #${dam.id} (${clutchSize} EGGS)`, 'info');
+                  didAutoAction = true;
+                }
+              }
+
+              if (didAutoAction) {
+                renderHUD();
+                if (document.getElementById('tab-breed').classList.contains('active')) renderBreedingTab();
+                else if (document.getElementById('tab-lab').classList.contains('active')) renderRack();
+              }
+            }
+          } else {
+            autoBreedTimer = 0;
+          }
+
+          // 4. Live 20s Auctions (always runs regardless of dropdown focus)
+          tickAuctions(dt);
+          if (document.getElementById('tab-auction').classList.contains('active')) {
+            renderAuctionUI();
+          }
+
+          // 5. Update HUD & auto-save every 5 seconds
+          renderHUD();
+          saveAccumulator += dt;
+          if (saveAccumulator >= 5.0) {
+            saveAccumulator = 0;
+            saveGame();
+          }
+        } catch (err) {
+          console.error('ROYAL loop recovery:', err);
+        }
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      window.onload = function () {
+        loadGame();
+        generateSyndicateOffers();
+        spawnExpoAuctionLot();
+        bindEvents();
+        renderAll();
+        requestAnimationFrame(mainLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
